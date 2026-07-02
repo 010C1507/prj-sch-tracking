@@ -1,0 +1,2675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCMS Project Schedule Tracking Portal</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #151b2c;
+            --bg-tertiary: #1f2942;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #2a354f;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            
+            --status-done: #10b981;
+            --status-done-bg: rgba(16, 185, 129, 0.12);
+            --status-done-border: rgba(16, 185, 129, 0.3);
+            
+            --status-dev: #3b82f6;
+            --status-dev-bg: rgba(59, 130, 246, 0.12);
+            --status-dev-border: rgba(59, 130, 246, 0.3);
+            
+            --status-test: #0d9488;
+            --status-test-bg: rgba(13, 148, 136, 0.12);
+            --status-test-border: rgba(13, 148, 136, 0.3);
+            
+            --status-ra: #f59e0b;
+            --status-ra-bg: rgba(245, 158, 11, 0.12);
+            --status-ra-border: rgba(245, 158, 11, 0.3);
+            
+            --status-reject: #ef4444;
+            --status-reject-bg: rgba(239, 68, 68, 0.12);
+            --status-reject-border: rgba(239, 68, 68, 0.3);
+            
+            --status-cancel: #6b7280;
+            --status-cancel-bg: rgba(107, 114, 128, 0.12);
+            --status-cancel-border: rgba(107, 114, 128, 0.3);
+            
+            --status-wait: #8b5cf6;
+            --status-wait-bg: rgba(139, 92, 246, 0.12);
+            --status-wait-border: rgba(139, 92, 246, 0.3);
+            
+            --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* Container */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header section */
+        header {
+            margin-bottom: 32px;
+            position: relative;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #3b82f6, #60a5fa, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Action Buttons Group */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: var(--font-family);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-success {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            background-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            background-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Data mode label */
+        .data-mode-badge {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* KPI Dashboard */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .kpi-icon.blue { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .kpi-icon.green { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .kpi-icon.yellow { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .kpi-icon.purple { background-color: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+        .kpi-icon.red { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .kpi-icon.orange { background-color: rgba(249, 115, 22, 0.15); color: #f97316; }
+
+        @keyframes kpi-warning-pulse {
+            0% { border-color: var(--border-color); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+            50% { border-color: rgba(249, 115, 22, 0.6); box-shadow: 0 0 15px rgba(249, 115, 22, 0.4); }
+            100% { border-color: var(--border-color); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+        }
+
+        .kpi-card.has-due-today {
+            animation: kpi-warning-pulse 2s infinite ease-in-out;
+            border-color: rgba(249, 115, 22, 0.4);
+        }
+
+        .kpi-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-info p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Filter Controls */
+        .controls-bar {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-box input {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px 10px 38px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .category-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .category-select:focus {
+            border-color: var(--accent-color);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .exclude-toggle-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .exclude-toggle-btn:hover:not(:disabled) {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .exclude-toggle-btn.active {
+            background-color: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .exclude-toggle-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .category-chip {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .category-chip:hover {
+            border-color: var(--accent-color);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .category-chip i {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 10px;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .category-chip i:hover {
+            color: #ffffff;
+            background-color: #ef4444;
+        }
+
+        .current-week-col {
+            position: relative;
+        }
+
+        .current-week-col::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background-color: #ef4444;
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+            opacity: 0.85;
+        }
+
+        /* Table Wrapper */
+        .table-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* Sticky Headers */
+        thead tr:first-child th {
+            position: sticky;
+            top: 0;
+            background-color: #121828;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        thead tr:nth-child(2) th {
+            position: sticky;
+            top: 36px;
+            background-color: #151b2c;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        th {
+            font-weight: 600;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        /* Highlight category section header row */
+        .category-header-row {
+            background: linear-gradient(90deg, #1e293b 0%, #151b2c 100%);
+        }
+
+        .category-header-row td {
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            padding: 14px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* Specific Column Widths */
+        .col-year { width: 50px; text-align: center; }
+        .col-project { width: 280px; min-width: 200px; }
+        .col-remark { width: 240px; min-width: 180px; }
+        .col-release { width: 120px; text-align: center; }
+        .col-status { width: 90px; text-align: center; }
+        .col-assignee { width: 100px; text-align: center; }
+        .col-week { width: 35px; min-width: 35px; text-align: center; padding: 4px; }
+
+        /* Row styles */
+        tbody tr.task-row {
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        tbody tr.task-row:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .badge.done { background-color: var(--status-done-bg); color: var(--status-done); border-color: var(--status-done-border); }
+        .badge.dev { background-color: var(--status-dev-bg); color: var(--status-dev); border-color: var(--status-dev-border); }
+        .badge.test { background-color: var(--status-test-bg); color: var(--status-test); border-color: var(--status-test-border); }
+        .badge.ra { background-color: var(--status-ra-bg); color: var(--status-ra); border-color: var(--status-ra-border); }
+        .badge.reject { background-color: var(--status-reject-bg); color: var(--status-reject); border-color: var(--status-reject-border); }
+        .badge.cancel { background-color: var(--status-cancel-bg); color: var(--status-cancel); border-color: var(--status-cancel-border); }
+        .badge.wait { background-color: var(--status-wait-bg); color: var(--status-wait); border-color: var(--status-wait-border); }
+
+        .badge-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+        }
+
+        .badge-year {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Week cells visualization */
+        .timeline-badge {
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .timeline-badge.dev { background-color: #2563eb; color: white; }
+        .timeline-badge.sit { background-color: #0d9488; color: white; }
+        .timeline-badge.resource { background-color: #7c3aed; color: white; }
+        .timeline-badge.number { 
+            background-color: #10b981; 
+            color: white; 
+            box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+        }
+
+        .target-date-cell {
+            position: relative;
+            background-color: rgba(16, 185, 129, 0.12) !important;
+        }
+
+        .target-date-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.7), inset 0 0 8px rgba(16, 185, 129, 0.4);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Animated border and badge for target dates that match today's date */
+        @keyframes due-today-pulse {
+            0% {
+                border-color: #ef4444;
+                box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 0 10px rgba(239, 68, 68, 0.6);
+            }
+            50% {
+                border-color: #f97316;
+                box-shadow: 0 0 20px rgba(249, 115, 22, 1), inset 0 0 14px rgba(249, 115, 22, 0.8);
+            }
+            100% {
+                border-color: #ef4444;
+                box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 0 10px rgba(239, 68, 68, 0.6);
+            }
+        }
+
+        .due-today-cell::before {
+            animation: due-today-pulse 1.5s infinite ease-in-out !important;
+            border: 2px solid #ef4444 !important;
+        }
+        
+        .timeline-badge.due-today-badge {
+            background-color: #ef4444 !important;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+            animation: due-badge-pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes due-badge-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* Past weeks grey overlay style */
+        .past-week-col {
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            opacity: 0.65;
+            position: relative;
+        }
+
+        .past-week-col::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 75%, transparent 75%, transparent);
+            background-size: 8px 8px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .past-week-col .timeline-badge {
+            opacity: 0.6;
+            filter: grayscale(50%);
+        }
+
+
+        .week-active:not(.target-date-cell) {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Multi-line descriptions styling */
+        .col-project {
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .col-project:hover .description-title {
+            color: var(--accent-hover);
+        }
+
+        .project-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-toggle-desc {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            padding: 2px 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-toggle-desc:hover {
+            color: var(--accent-color);
+        }
+
+        .description-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+
+        .description-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding-left: 8px;
+            border-left: 2px solid var(--accent-color);
+            margin-top: 6px;
+            white-space: pre-line;
+            overflow: hidden;
+            max-height: 500px;
+            opacity: 1;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .description-sub.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+            border-left-color: transparent;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-field {
+            margin-bottom: 20px;
+        }
+
+        .modal-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .modal-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            white-space: pre-line;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-value-flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Form Controls inside Modal */
+        .modal-input, .modal-textarea, .modal-select {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-input:focus, .modal-textarea:focus, .modal-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .modal-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Timeline block display in modal */
+        .modal-timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .modal-timeline-month {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .modal-timeline-month-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .modal-timeline-weeks {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+        }
+
+        .modal-timeline-week-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .modal-timeline-week-row.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .modal-timeline-week-row.due-today-row {
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            border: 1px solid rgba(239, 68, 68, 0.4) !important;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.3) !important;
+            font-weight: bold;
+        }
+
+        .modal-timeline-week-row.past-week-row-modal {
+            opacity: 0.55;
+            background-color: rgba(15, 23, 42, 0.2) !important;
+            border: 1px dashed rgba(255, 255, 255, 0.05) !important;
+        }
+
+        .modal-timeline-week-row.past-week-row-modal .timeline-badge {
+            filter: grayscale(80%);
+            opacity: 0.5;
+        }
+
+        /* Editing week inputs */
+        .week-edit-input {
+            width: 50px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 9px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            text-align: center;
+            outline: none;
+        }
+        .week-edit-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Modal Edit Actions */
+        .modal-footer {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Mode Swapping visibility */
+        .view-only { display: block; }
+        .edit-only { display: none; }
+
+        .modal-content.mode-editing .view-only { display: none; }
+        .modal-content.mode-editing .edit-only { display: block; }
+
+        /* Legend Footer */
+        .legend-section {
+            margin-top: 32px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .legend-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--border-color);
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        /* My Today Styling */
+        .my-today-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .my-today-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f59e0b;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .my-today-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .my-today-item {
+            background-color: rgba(245, 158, 11, 0.03);
+            border: 1px solid rgba(245, 158, 11, 0.12);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition-smooth);
+        }
+        .my-today-item:hover {
+            border-color: rgba(245, 158, 11, 0.25);
+            background-color: rgba(245, 158, 11, 0.06);
+        }
+        .my-today-content {
+            flex-grow: 1;
+        }
+        .my-today-text {
+            color: var(--text-primary);
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: pre-line;
+        }
+        .my-today-prj {
+            color: var(--text-secondary);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .my-today-action {
+            flex-shrink: 0;
+        }
+        .btn-today-resolve {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-today-resolve:hover {
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.3);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+    </style>
+    
+    <!-- Load JS Fallback Data first -->
+    <script src="./tasks.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Section -->
+    <header>
+        <div class="header-title">
+            <h1>CCMS Project Schedule Tracking Portal</h1>
+            <p>Interactive dashboard and timeline of support tasks, improvements, and releases for Year 2026</p>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div class="action-group">
+                <div id="data-mode" class="data-mode-badge" style="margin-right: 6px;">
+                    <i class="fa-solid fa-database"></i> Loading Data...
+                </div>
+                <button class="btn btn-primary" id="btn-add-task"><i class="fa-solid fa-plus"></i> Add Task</button>
+                <button class="btn btn-success" id="btn-export-json" title="Download updated tasks.json"><i class="fa-solid fa-download"></i> Export JSON</button>
+                <button class="btn" id="btn-line-notify" style="background-color: #06c755; color: white; border: none;" title="Send summary to LINE"><i class="fa-solid fa-bell"></i> Notify</button>
+                <button class="btn btn-secondary" id="btn-reset-cache" title="Reset to original tasks.json file"><i class="fa-solid fa-rotate-left"></i> Reset Cache</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- My Today Section -->
+    <div id="my-today-section" class="my-today-card" style="display: none;">
+        <div class="my-today-title">
+            <i class="fa-solid fa-clipboard-question"></i> My Today (Questions Needing Answers)
+        </div>
+        <ul id="my-today-list" class="my-today-list"></ul>
+    </div>
+
+    <!-- KPI Dashboard Row -->
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fa-solid fa-list-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-total">0</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-done">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon yellow"><i class="fa-solid fa-spinner"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-progress">0</h3>
+                <p>In Progress / Active</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon purple"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-wait">0</h3>
+                <p>Waiting / Pending</p>
+            </div>
+        </div>
+        <div class="kpi-card" id="kpi-due-today-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-due-today">0</h3>
+                <p>Due Today</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon red"><i class="fa-solid fa-ban"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-cancel">0</h3>
+                <p>Cancelled / Rejected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search tasks, descriptions... (use -term to exclude)">
+        </div>
+        
+        <div class="filter-group">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-status="all"><i class="fa-solid fa-globe"></i> All</button>
+                <button class="filter-btn" data-status="done"><i class="fa-solid fa-circle-check"></i> Done</button>
+                <button class="filter-btn" data-status="active"><i class="fa-solid fa-spinner"></i> Active</button>
+                <button class="filter-btn" data-status="wait"><i class="fa-solid fa-hourglass-half"></i> Wait</button>
+                <button class="filter-btn" data-status="cancelled"><i class="fa-solid fa-ban"></i> Cancelled/Rejected</button>
+            </div>
+            <button class="exclude-toggle-btn" id="btn-exclude-status" title="Exclude status instead of including" disabled>
+                <i class="fa-solid fa-circle-minus"></i> Exclude
+            </button>
+        </div>
+
+        <div class="filter-group">
+            <select class="category-select" id="category-filter">
+                <option value="all">Add Category Filter...</option>
+            </select>
+            <button class="exclude-toggle-btn" id="btn-exclude-category" title="Exclude categories instead of including" disabled>
+                <i class="fa-solid fa-circle-minus"></i> Exclude
+            </button>
+            <div class="chips-container" id="category-chips"></div>
+        </div>
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2" class="col-year">Year</th>
+                    <th rowspan="2" class="col-project">PRJ/MAD/MPS Name & Description</th>
+                    <th rowspan="2" class="col-remark">Remark</th>
+                    <th rowspan="2" class="col-release">Release</th>
+                    <th rowspan="2" class="col-status">Status</th>
+                    <th rowspan="2" class="col-assignee">Assignee</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jan</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Feb</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Mar</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Apr</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">May</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jun</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jul</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Aug</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Sep</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Oct</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Nov</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Dec</th>
+                </tr>
+                <tr>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Data dynamically inserted here -->
+            </tbody>
+        </table>
+
+        <!-- Empty state placeholder -->
+        <div class="empty-state" id="empty-state">
+            <i class="fa-regular fa-folder-open"></i>
+            <h3>No Tasks Found</h3>
+            <p>Try adjusting your search query or filter options.</p>
+        </div>
+    </div>
+
+    <!-- Legend Section -->
+    <div class="legend-section">
+        <h4 class="legend-title"><i class="fa-solid fa-info-circle"></i> Timeline Legend</h4>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #2563eb;"></div>
+                <span>DEV Phase</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #0d9488;"></div>
+                <span>SIT Phase</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #7c3aed;"></div>
+                <span>Assigned Resource</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #374151;"></div>
+                <span>Effort Metric / Date Indicator</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge done">Done</span>
+                <span>Task Completed</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge dev">Dev</span>
+                <span>Development Stage</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge ra">RA</span>
+                <span>Release Approval / PM</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details & Edit Modal -->
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal-content" id="modal-wrapper">
+        <div class="modal-header">
+            <h2 id="modal-task-header"><i class="fa-solid fa-circle-info"></i> <span id="modal-title-text">Task Details</span></h2>
+            <div class="modal-controls">
+                <button class="btn btn-secondary view-only" id="modal-edit-btn" style="padding: 6px 12px;"><i class="fa-solid fa-pen-to-square"></i> Edit</button>
+                <button class="modal-close-btn" id="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </div>
+        <div class="modal-body">
+            <!-- Form Elements (Swapped via view-only/edit-only classes) -->
+            <div class="modal-field">
+                <div class="modal-label">Category</div>
+                <div class="view-only modal-value" id="modal-task-category" style="font-weight: 600; color: #60a5fa;"></div>
+                <div class="edit-only">
+                    <select class="modal-select" id="form-category-select">
+                        <!-- Populated dynamically -->
+                    </select>
+                    <input type="text" class="modal-input" id="form-category-custom" placeholder="Or enter new category..." style="margin-top: 8px;">
+                </div>
+            </div>
+            
+            <div class="modal-field">
+                <div class="modal-label">Year</div>
+                <div class="view-only modal-value" id="modal-task-year"></div>
+                <input type="text" class="edit-only modal-input" id="form-year" placeholder="e.g. 2026">
+            </div>
+
+            <div class="modal-field">
+                <div class="modal-label">Task Name & Scope Details</div>
+                <div class="view-only modal-value" id="modal-task-scope" style="line-height: 1.6; max-height: 250px; overflow-y: auto;"></div>
+                <textarea class="edit-only modal-textarea" id="form-prj" placeholder="Enter task name, ID, and detailed scope descriptions..."></textarea>
+            </div>
+
+            <div class="modal-field" id="modal-field-remark">
+                <div class="modal-label">Remarks</div>
+                <div class="view-only modal-value" id="modal-task-remark"></div>
+                <textarea class="edit-only modal-textarea" id="form-remark" placeholder="Enter remarks..."></textarea>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+                <div class="modal-field">
+                    <div class="modal-label">Release Version / Target</div>
+                    <div class="view-only modal-value-flex" id="modal-task-release"></div>
+                    <input type="text" class="edit-only modal-input" id="form-release" placeholder="e.g. 772-RL-20260210">
+                </div>
+                <div class="modal-field">
+                    <div class="modal-label">Status</div>
+                    <div class="view-only modal-value-flex" id="modal-task-status"></div>
+                    <select class="edit-only modal-select" id="form-status">
+                        <option value="">(None)</option>
+                        <option value="Done">Done</option>
+                        <option value="Dev">Dev</option>
+                        <option value="Test">Test</option>
+                        <option value="RA">RA</option>
+                        <option value="Reject">Reject</option>
+                        <option value="Cancel">Cancel</option>
+                        <option value="Wait">Wait</option>
+                    </select>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-label">Assignee</div>
+                    <div class="view-only modal-value-flex" id="modal-task-assignee"></div>
+                    <input type="text" class="edit-only modal-input" id="form-assignee" placeholder="e.g. John Doe">
+                </div>
+            </div>
+
+            <div class="modal-field">
+                <div class="modal-label">Weekly Schedule Allocation</div>
+                <div class="modal-timeline-grid" id="modal-task-timeline">
+                    <!-- Dynamic weeks rendering (View/Edit) -->
+                </div>
+            </div>
+
+            <!-- Footer Save/Delete buttons in Edit mode -->
+            <div class="modal-footer edit-only">
+                <button class="btn btn-danger" id="form-delete-btn"><i class="fa-solid fa-trash-can"></i> Delete Task</button>
+                <div style="display: flex; gap: 10px;">
+                    <button class="btn btn-secondary" id="form-cancel-btn">Cancel</button>
+                    <button class="btn btn-success" id="form-save-btn" style="background-color:#10b981; color:white;"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let tasks = [];
+    let currentTaskIndex = null; // null represents adding a new task, number is index in tasks array
+    
+    // Elements
+    const tableBody = document.getElementById('table-body');
+    const searchInput = document.getElementById('search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const categoryFilter = document.getElementById('category-filter');
+    const emptyState = document.getElementById('empty-state');
+    const dataModeBadge = document.getElementById('data-mode');
+    
+    // Header actions
+    const btnAddTask = document.getElementById('btn-add-task');
+    const btnExportJson = document.getElementById('btn-export-json');
+    const btnLineNotify = document.getElementById('btn-line-notify');
+    const btnResetCache = document.getElementById('btn-reset-cache');
+    
+    // KPI elements
+    const statTotal = document.getElementById('stat-total');
+    const statDone = document.getElementById('stat-done');
+    const statProgress = document.getElementById('stat-progress');
+    const statWait = document.getElementById('stat-wait');
+    const statCancel = document.getElementById('stat-cancel');
+    const statDueToday = document.getElementById('stat-due-today');
+    
+    // Modal & Wrapper
+    const detailModal = document.getElementById('detail-modal');
+    const modalWrapper = document.getElementById('modal-wrapper');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalEditBtn = document.getElementById('modal-edit-btn');
+    const modalTitleText = document.getElementById('modal-title-text');
+    
+    // Modal Form Elements
+    const modalTaskCategory = document.getElementById('modal-task-category');
+    const modalTaskYear = document.getElementById('modal-task-year');
+    const modalTaskScope = document.getElementById('modal-task-scope');
+    const modalTaskRemark = document.getElementById('modal-task-remark');
+    const modalFieldRemark = document.getElementById('modal-field-remark');
+    const modalTaskRelease = document.getElementById('modal-task-release');
+    const modalTaskStatus = document.getElementById('modal-task-status');
+    const modalTaskAssignee = document.getElementById('modal-task-assignee');
+    const modalTaskTimeline = document.getElementById('modal-task-timeline');
+    
+    // Edit Input Elements
+    const formCategorySelect = document.getElementById('form-category-select');
+    const formCategoryCustom = document.getElementById('form-category-custom');
+    const formYear = document.getElementById('form-year');
+    const formPrj = document.getElementById('form-prj');
+    const formRemark = document.getElementById('form-remark');
+    const formRelease = document.getElementById('form-release');
+    const formStatus = document.getElementById('form-status');
+    const formAssignee = document.getElementById('form-assignee');
+    
+    // Form buttons
+    const formDeleteBtn = document.getElementById('form-delete-btn');
+    const formCancelBtn = document.getElementById('form-cancel-btn');
+    const formSaveBtn = document.getElementById('form-save-btn');
+
+    // Months and Weeks configuration (All 12 months, 4 weeks per month)
+    const timelineHeaders = [
+        { month: 'Jan', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Feb', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-28'] },
+        { month: 'Mar', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Apr', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'May', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Jun', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Jul', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Aug', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Sep', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Oct', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Nov', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Dec', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] }
+    ];
+
+    // Helper to migrate legacy 16-week schedules (Jun-Sep) to the new 48-week schedule (Jan-Dec)
+    function migrateTasksSchedule(tasksList) {
+        if (!tasksList) return;
+        tasksList.forEach(t => {
+            if (!t.schedule) {
+                t.schedule = Array(48).fill("");
+            } else if (t.schedule.length === 16) {
+                const oldSchedule = t.schedule;
+                const newSchedule = Array(48).fill("");
+                // Shift Jun-Sep (old indices 0-15) to new Jun-Sep positions (new indices 20-35)
+                for (let i = 0; i < 16; i++) {
+                    newSchedule[20 + i] = oldSchedule[i];
+                }
+                t.schedule = newSchedule;
+            } else if (t.schedule.length < 48) {
+                while (t.schedule.length < 48) {
+                    t.schedule.push("");
+                }
+            }
+        });
+    }
+
+    // Filter status values
+    let activeStatusFilters = ['done', 'cancelled'];
+    let activeCategoryFilters = [];
+    let searchQuery = '';
+    let excludeStatus = true;
+    let excludeCategory = false;
+
+    // Fetch and Load Tasks Data
+    // Fetch and Load Tasks Data
+    
+    function loadTasks() {
+        if (typeof google === 'undefined') {
+            fallbackLoad();
+            return;
+        }
+        
+        dataModeBadge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Loading Data...';
+        
+        google.script.run
+            .withSuccessHandler(function(serverTasks) {
+                if (serverTasks) {
+                    tasks = JSON.parse(serverTasks);
+                    migrateTasksSchedule(tasks);
+                    localStorage.setItem('ccms_tasks', JSON.stringify(tasks));
+                    dataModeBadge.innerHTML = '<i class="fa-solid fa-cloud"></i> Google Drive (Apps Script)';
+                    dataModeBadge.style.color = '#34d399';
+                    dataModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                    dataModeBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                    init();
+                } else {
+                    fallbackLoad();
+                }
+            })
+            .withFailureHandler(function(err) {
+                console.error(err);
+                fallbackLoad();
+            })
+            .getTasks();
+    }
+    
+    function fallbackLoad() {
+        const localTasks = localStorage.getItem('ccms_tasks');
+        if (localTasks) {
+            tasks = JSON.parse(localTasks);
+            migrateTasksSchedule(tasks);
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> localStorage (Local Edits)';
+            dataModeBadge.style.color = '#38bdf8';
+            dataModeBadge.style.borderColor = 'rgba(56, 189, 248, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(56, 189, 248, 0.1)';
+            init();
+        } else if (typeof window.tasksFallback !== 'undefined') {
+            tasks = window.tasksFallback;
+            migrateTasksSchedule(tasks);
+            localStorage.setItem('ccms_tasks', JSON.stringify(tasks));
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-file-code"></i> tasks.js (Offline Mode)';
+            dataModeBadge.style.color = '#60a5fa';
+            init();
+        } else {
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Load Failed';
+            dataModeBadge.style.color = '#f87171';
+            alert('Error: Could not load task data from Google Drive or local cache!');
+        }
+    }
+
+    function saveData() {
+        // Always save to LocalStorage first
+        localStorage.setItem('ccms_tasks', JSON.stringify(tasks));
+        
+        if (typeof google === 'undefined') {
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> Saved to browser cache only';
+            dataModeBadge.style.color = '#ff9800';
+            return false;
+        }
+        
+        dataModeBadge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving to Drive...';
+        
+        google.script.run
+            .withSuccessHandler(function() {
+                console.log('Successfully saved to Google Drive.');
+                dataModeBadge.innerHTML = '<i class="fa-solid fa-cloud"></i> Saved to Google Drive';
+                dataModeBadge.style.color = '#34d399';
+                dataModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                dataModeBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+            })
+            .withFailureHandler(function(err) {
+                console.error(err);
+                dataModeBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Save Failed';
+                dataModeBadge.style.color = '#f87171';
+                dataModeBadge.style.borderColor = 'rgba(248, 113, 113, 0.2)';
+                dataModeBadge.style.backgroundColor = 'rgba(248, 113, 113, 0.1)';
+            })
+            .saveTasks(JSON.stringify(tasks));
+            
+        return true;
+    }
+function saveFilters() {
+        const filterState = {
+            searchQuery,
+            activeStatusFilters,
+            activeCategoryFilters,
+            excludeStatus,
+            excludeCategory
+        };
+        localStorage.setItem('ccms_filters', JSON.stringify(filterState));
+    }
+
+    // Load active filter state from localStorage
+    function loadFilters() {
+        try {
+            const saved = localStorage.getItem('ccms_filters');
+            if (saved) {
+                const state = JSON.parse(saved);
+                searchQuery = state.searchQuery || '';
+                activeStatusFilters = state.activeStatusFilters || [];
+                activeCategoryFilters = state.activeCategoryFilters || [];
+                excludeStatus = !!state.excludeStatus;
+                excludeCategory = !!state.excludeCategory;
+            }
+            
+            searchInput.value = searchQuery;
+            
+            const btnExcludeStatus = document.getElementById('btn-exclude-status');
+            const btnExcludeCategory = document.getElementById('btn-exclude-category');
+            
+            if (btnExcludeStatus) {
+                btnExcludeStatus.classList.toggle('active', excludeStatus);
+                btnExcludeStatus.disabled = activeStatusFilters.length === 0;
+            }
+            if (btnExcludeCategory) {
+                btnExcludeCategory.classList.toggle('active', excludeCategory);
+                btnExcludeCategory.disabled = activeCategoryFilters.length === 0;
+            }
+            
+            filterBtns.forEach(btn => {
+                const status = btn.dataset.status;
+                if (status === 'all') {
+                    if (activeStatusFilters.length === 0) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                } else {
+                    if (activeStatusFilters.includes(status)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+            
+            renderCategoryChips();
+        } catch (error) {
+            console.error('Failed to load filters from localStorage:', error);
+        }
+    }
+
+    // Init UI Elements and Events
+    function init() {
+        populateCategories();
+        loadFilters();
+        highlightCurrentWeekHeader();
+        calculateKPIs();
+        renderTable();
+        
+        // Setup Filter triggers
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase();
+            saveFilters();
+            renderTable();
+        });
+        
+        const btnExcludeStatus = document.getElementById('btn-exclude-status');
+        const btnExcludeCategory = document.getElementById('btn-exclude-category');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const status = btn.dataset.status;
+                if (status === 'all') {
+                    activeStatusFilters = [];
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    excludeStatus = false;
+                    btnExcludeStatus.classList.remove('active');
+                    btnExcludeStatus.disabled = true;
+                } else {
+                    if (activeStatusFilters.includes(status)) {
+                        activeStatusFilters = activeStatusFilters.filter(s => s !== status);
+                        btn.classList.remove('active');
+                    } else {
+                        activeStatusFilters.push(status);
+                        btn.classList.add('active');
+                    }
+                    
+                    // Remove active from 'All'
+                    const allBtn = Array.from(filterBtns).find(b => b.dataset.status === 'all');
+                    if (allBtn) allBtn.classList.remove('active');
+                    
+                    // If no filters selected, default back to 'All'
+                    if (activeStatusFilters.length === 0) {
+                        if (allBtn) allBtn.classList.add('active');
+                        excludeStatus = false;
+                        btnExcludeStatus.classList.remove('active');
+                        btnExcludeStatus.disabled = true;
+                    } else {
+                        btnExcludeStatus.disabled = false;
+                    }
+                }
+                
+                saveFilters();
+                renderTable();
+            });
+        });
+        
+        categoryFilter.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val && val !== 'all' && val !== '_new_') {
+                if (!activeCategoryFilters.includes(val)) {
+                    activeCategoryFilters.push(val);
+                }
+                categoryFilter.value = 'all';
+                
+                btnExcludeCategory.disabled = false;
+                
+                saveFilters();
+                renderCategoryChips();
+                renderTable();
+            }
+        });
+
+        btnExcludeStatus.addEventListener('click', () => {
+            excludeStatus = !excludeStatus;
+            btnExcludeStatus.classList.toggle('active', excludeStatus);
+            saveFilters();
+            renderTable();
+        });
+
+        btnExcludeCategory.addEventListener('click', () => {
+            excludeCategory = !excludeCategory;
+            btnExcludeCategory.classList.toggle('active', excludeCategory);
+            saveFilters();
+            renderTable();
+        });
+        
+        // Setup Modal Control Triggers
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalEditBtn.addEventListener('click', () => enterEditMode());
+        formCancelBtn.addEventListener('click', () => {
+            if (currentTaskIndex === null) {
+                closeModal();
+            } else {
+                exitEditMode();
+            }
+        });
+        
+        formSaveBtn.addEventListener('click', saveChanges);
+        formDeleteBtn.addEventListener('click', deleteTask);
+        
+        // Add Task Action
+        btnAddTask.addEventListener('click', () => {
+            currentTaskIndex = null;
+            openModalForAdd();
+        });
+        
+        // Export Action
+        btnExportJson.addEventListener('click', exportTasksJSON);
+        
+        // LINE Notification Action
+        if (btnLineNotify) {
+            btnLineNotify.addEventListener('click', sendLineSummary);
+        }
+        
+        // Reset Cache Action
+        btnResetCache.addEventListener('click', () => {
+            if (confirm('Are you sure you want to discard your edits and reload the original tasks.json schedule?')) {
+                localStorage.removeItem('ccms_tasks');
+                localStorage.removeItem('ccms_filters');
+                window.location.reload();
+            }
+        });
+        
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal && !modalWrapper.classList.contains('mode-editing')) {
+                closeModal();
+            }
+        });
+        
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modalWrapper.classList.contains('mode-editing')) {
+                closeModal();
+            }
+        });
+    }
+
+    // Render Category Chip tags in UI
+    function renderCategoryChips() {
+        const chipsContainer = document.getElementById('category-chips');
+        const btnExcludeCategory = document.getElementById('btn-exclude-category');
+        if (!chipsContainer) return;
+        
+        chipsContainer.innerHTML = '';
+        activeCategoryFilters.forEach(cat => {
+            const chip = document.createElement('span');
+            chip.className = 'category-chip';
+            chip.innerHTML = `${cat} <i class="fa-solid fa-xmark remove-chip" data-category="${cat}"></i>`;
+            chipsContainer.appendChild(chip);
+        });
+        
+        // Add remove handlers
+        chipsContainer.querySelectorAll('.remove-chip').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                const catToRemove = icon.dataset.category;
+                activeCategoryFilters = activeCategoryFilters.filter(c => c !== catToRemove);
+                
+                if (activeCategoryFilters.length === 0) {
+                    excludeCategory = false;
+                    if (btnExcludeCategory) {
+                        btnExcludeCategory.classList.remove('active');
+                        btnExcludeCategory.disabled = true;
+                    }
+                }
+                
+                saveFilters();
+                renderCategoryChips();
+                renderTable();
+            });
+        });
+    }
+
+    // Calculate current week index (0 to 47) for all 12 months
+    function getCurrentWeekIndex() {
+        const now = new Date();
+        const month = now.getMonth(); // 0 = Jan, 11 = Dec
+        const date = now.getDate();
+        
+        let weekIdx = 0;
+        if (date >= 1 && date <= 7) weekIdx = 0;
+        else if (date >= 8 && date <= 14) weekIdx = 1;
+        else if (date >= 15 && date <= 21) weekIdx = 2;
+        else weekIdx = 3;
+        
+        return (month * 4) + weekIdx;
+    }
+
+    // Highlight the week header in thead for current date
+    function highlightCurrentWeekHeader() {
+        const currentWeekIndex = getCurrentWeekIndex();
+        if (currentWeekIndex === -1) return;
+        
+        const weekHeaders = document.querySelectorAll('thead tr:nth-child(2) th');
+        weekHeaders.forEach((th, idx) => {
+            th.classList.remove('current-week-col', 'past-week-col');
+            if (idx === currentWeekIndex) {
+                th.classList.add('current-week-col');
+            } else if (idx < currentWeekIndex) {
+                th.classList.add('past-week-col');
+            }
+        });
+    }
+
+    // Populate Category Dropdowns
+    function populateCategories() {
+        // Clear filters
+        categoryFilter.innerHTML = '<option value="all">Add Category Filter...</option>';
+        formCategorySelect.innerHTML = '';
+        
+        const categories = [...new Set(tasks.map(t => t.category))].filter(Boolean);
+        
+        // Clean up active category filters if category was deleted
+        activeCategoryFilters = activeCategoryFilters.filter(cat => categories.includes(cat));
+        renderCategoryChips();
+        
+        // Filter dropdown
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categoryFilter.appendChild(option);
+        });
+        
+        // Form select dropdown
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            formCategorySelect.appendChild(option);
+        });
+        
+        // Add option to select custom category
+        const customOption = document.createElement('option');
+        customOption.value = "_new_";
+        customOption.textContent = "+ Create New Category...";
+        formCategorySelect.appendChild(customOption);
+        
+        // Toggle input display depending on selection
+        formCategorySelect.onchange = () => {
+            if (formCategorySelect.value === "_new_") {
+                formCategoryCustom.style.display = 'block';
+                formCategoryCustom.focus();
+            } else {
+                formCategoryCustom.style.display = 'none';
+            }
+        };
+    }
+
+    // Calculate Dashboard Status KPI Numbers
+    function calculateKPIs() {
+        const total = tasks.length;
+        const done = tasks.filter(t => (t.status || '').toLowerCase() === 'done').length;
+        const progress = tasks.filter(t => ['dev', 'test', 'ra'].includes((t.status || '').toLowerCase())).length;
+        const wait = tasks.filter(t => (t.status || '').toLowerCase() === 'wait').length;
+        const cancel = tasks.filter(t => ['cancel', 'reject'].includes((t.status || '').toLowerCase())).length;
+        
+        // Calculate due today: count tasks where the week schedule matches today
+        let dueTodayCount = 0;
+        const currentWeekIdx = getCurrentWeekIndex();
+        if (currentWeekIdx !== -1) {
+            const now = new Date();
+            const todayDay = now.getDate();
+            tasks.forEach(t => {
+                if (t.schedule && t.schedule[currentWeekIdx]) {
+                    const val = String(t.schedule[currentWeekIdx]).trim();
+                    if (val && !isNaN(val) && parseInt(val) === todayDay) {
+                        dueTodayCount++;
+                    }
+                }
+            });
+        }
+        
+        statTotal.textContent = total;
+        statDone.textContent = done;
+        statProgress.textContent = progress;
+        statWait.textContent = wait;
+        statCancel.textContent = cancel;
+        statDueToday.textContent = dueTodayCount;
+
+        // Toggle glow class on Due Today KPI card
+        const dueTodayCard = document.getElementById('kpi-due-today-card');
+        if (dueTodayCard) {
+            if (dueTodayCount > 0) {
+                dueTodayCard.classList.add('has-due-today');
+            } else {
+                dueTodayCard.classList.remove('has-due-today');
+            }
+        }
+        
+        // Render My Today list
+        renderMyToday();
+    }
+
+    // Render My Today (Remarks starting with '?')
+    function renderMyToday() {
+        const container = document.getElementById('my-today-section');
+        const list = document.getElementById('my-today-list');
+        if (!container || !list) return;
+        
+        list.innerHTML = '';
+        
+        const questions = [];
+        tasks.forEach((task, idx) => {
+            if (task.remark && task.remark.trim().startsWith('?')) {
+                questions.push({
+                    task: task,
+                    originalIndex: idx
+                });
+            }
+        });
+        
+        if (questions.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        questions.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'my-today-item';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'my-today-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'my-today-text';
+            textDiv.textContent = item.task.remark.trim();
+            
+            const prjDiv = document.createElement('div');
+            prjDiv.className = 'my-today-prj';
+            prjDiv.innerHTML = `<i class="fa-solid fa-folder-open"></i> `;
+            
+            const prjStrong = document.createElement('strong');
+            prjStrong.textContent = item.task.prj.split('\n')[0];
+            prjDiv.appendChild(prjStrong);
+            
+            if (item.task.assignee) {
+                const assigneeSpan = document.createElement('span');
+                assigneeSpan.textContent = ` | `;
+                prjDiv.appendChild(assigneeSpan);
+                const userIcon = document.createElement('i');
+                userIcon.className = 'fa-solid fa-user';
+                prjDiv.appendChild(userIcon);
+                const assigneeText = document.createTextNode(` ${item.task.assignee}`);
+                prjDiv.appendChild(assigneeText);
+            }
+            
+            contentDiv.appendChild(textDiv);
+            contentDiv.appendChild(prjDiv);
+            
+            const actionDiv = document.createElement('div');
+            actionDiv.className = 'my-today-action';
+            
+            const btn = document.createElement('button');
+            btn.className = 'btn-today-resolve';
+            btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Answer`;
+            btn.addEventListener('click', () => {
+                openModal(item.originalIndex);
+            });
+            actionDiv.appendChild(btn);
+            
+            li.appendChild(contentDiv);
+            li.appendChild(actionDiv);
+            list.appendChild(li);
+        });
+    }
+
+    // Match status group
+    function matchesStatus(taskStatus, filter) {
+        const status = (taskStatus || '').toLowerCase();
+        if (filter === 'all') return true;
+        if (filter === 'done') return status === 'done';
+        if (filter === 'active') return ['dev', 'test', 'ra'].includes(status);
+        if (filter === 'wait') return status === 'wait';
+        if (filter === 'cancelled') return ['cancel', 'reject'].includes(status);
+        return false;
+    }
+
+    // Determine column visibility: past weeks with no data across shown tasks are hidden
+    function getColumnVisibility(filteredTasksList) {
+        const isColVisible = Array(48).fill(true);
+        const currentWeekIdx = getCurrentWeekIndex();
+        
+        // For columns before current week, hide if there is NO data across currently filtered/shown tasks
+        for (let c = 0; c < currentWeekIdx; c++) {
+            const hasData = filteredTasksList.some(t => t.schedule && t.schedule[c] && String(t.schedule[c]).trim() !== '');
+            isColVisible[c] = hasData;
+        }
+        return isColVisible;
+    }
+
+    // Render table header elements dynamically based on column visibility
+    function renderTableHeaders(isColVisible) {
+        const thead = document.querySelector('table thead');
+        if (!thead) return;
+
+        // Build first row (Metadata columns + Month columns with adjusted colspans)
+        let row1Html = `
+            <tr>
+                <th rowspan="2" class="col-year">Year</th>
+                <th rowspan="2" class="col-project">PRJ/MAD/MPS Name & Description</th>
+                <th rowspan="2" class="col-remark">Remark</th>
+                <th rowspan="2" class="col-release">Release</th>
+                <th rowspan="2" class="col-status">Status</th>
+                <th rowspan="2" class="col-assignee">Assignee</th>
+        `;
+
+        let cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            let visibleWeeksInMonth = 0;
+            monthObj.weeks.forEach(() => {
+                if (isColVisible[cellIdx]) {
+                    visibleWeeksInMonth++;
+                }
+                cellIdx++;
+            });
+
+            if (visibleWeeksInMonth > 0) {
+                row1Html += `<th colspan="${visibleWeeksInMonth}" style="text-align: center; border-bottom: 1px solid var(--border-color);">${monthObj.month}</th>`;
+            }
+        });
+        row1Html += `</tr>`;
+
+        // Build second row (Visible week columns only)
+        let row2Html = `<tr>`;
+        cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            monthObj.weeks.forEach((wkName, idx) => {
+                if (isColVisible[cellIdx]) {
+                    const isCurrentWeek = (cellIdx === getCurrentWeekIndex());
+                    const isPastWeek = (cellIdx < getCurrentWeekIndex());
+                    let thClass = 'col-week';
+                    if (isCurrentWeek) thClass += ' current-week-col';
+                    else if (isPastWeek) thClass += ' past-week-col';
+                    
+                    const dateRange = monthObj.ranges[idx];
+                    row2Html += `<th class="${thClass}" title="${monthObj.month} ${wkName} (${dateRange})">${wkName}</th>`;
+                }
+                cellIdx++;
+            });
+        });
+        row2Html += `</tr>`;
+
+        thead.innerHTML = row1Html + row2Html;
+    }
+
+    // Render Table HTML Body
+    function renderTable() {
+        // 1. First calculate the filtered tasks
+        const filteredTasks = tasks.filter(t => {
+            // Multi-term search with support for negative exclusions (-term)
+            const terms = searchQuery.trim().split(/\s+/).filter(Boolean);
+            let matchesSearch = true;
+            if (terms.length > 0) {
+                for (const term of terms) {
+                    if (term.startsWith('-')) {
+                        const excludeTerm = term.slice(1);
+                        if (excludeTerm) {
+                            const isMatched = (t.prj || '').toLowerCase().includes(excludeTerm) || 
+                                              (t.remark || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.release || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.category || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.assignee && (t.assignee || '').toLowerCase().includes(excludeTerm)) ||
+                                              (t.status || '').toLowerCase().includes(excludeTerm);
+                            if (isMatched) {
+                                matchesSearch = false;
+                                break;
+                            }
+                        }
+                    } else {
+                        const isMatched = (t.prj || '').toLowerCase().includes(term) || 
+                                          (t.remark || '').toLowerCase().includes(term) ||
+                                          (t.release || '').toLowerCase().includes(term) ||
+                                          (t.category || '').toLowerCase().includes(term) ||
+                                          (t.assignee && (t.assignee || '').toLowerCase().includes(term)) ||
+                                          (t.status || '').toLowerCase().includes(term);
+                        if (!isMatched) {
+                            matchesSearch = false;
+                            break;
+                        }
+                    }
+                }
+            }
+                                  
+            // Status filter logic (multi-select status filters)
+            let matchesStatusFilter = true;
+            if (activeStatusFilters.length > 0) {
+                const matchesAnyActive = activeStatusFilters.some(filter => matchesStatus(t.status, filter));
+                matchesStatusFilter = excludeStatus ? !matchesAnyActive : matchesAnyActive;
+            }
+
+            // Category filter logic (multi-select category filters)
+            let matchesCategory = true;
+            if (activeCategoryFilters.length > 0) {
+                const matchesAnyActive = activeCategoryFilters.includes(t.category);
+                matchesCategory = excludeCategory ? !matchesAnyActive : matchesAnyActive;
+            }
+            
+            return matchesSearch && matchesStatusFilter && matchesCategory;
+        });
+
+        // 2. Determine column visibility based on currently filtered tasks
+        const isColVisible = getColumnVisibility(filteredTasks);
+        
+        // 3. Dynamically build headers based on visibility
+        renderTableHeaders(isColVisible);
+        
+        const visibleWeekCount = isColVisible.filter(Boolean).length;
+        const totalColspan = 6 + visibleWeekCount;
+        
+        tableBody.innerHTML = '';
+        
+        if (filteredTasks.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        } else {
+            emptyState.style.display = 'none';
+        }
+
+        // Categorize filtered tasks for display
+        const grouped = {};
+        filteredTasks.forEach(task => {
+            if (!grouped[task.category]) {
+                grouped[task.category] = [];
+            }
+            grouped[task.category].push(task);
+        });
+
+        // Loop through each category and render rows
+        Object.keys(grouped).forEach(cat => {
+            // Render section header
+            const headerRow = document.createElement('tr');
+            headerRow.className = 'category-header-row';
+            headerRow.innerHTML = `<td colspan="${totalColspan}"><i class="fa-solid fa-folder-open" style="margin-right: 8px;"></i>${cat}</td>`;
+            tableBody.appendChild(headerRow);
+            
+            // Render tasks in category
+            grouped[cat].forEach(task => {
+                const tr = document.createElement('tr');
+                tr.className = 'task-row';
+                // Find absolute index of task in tasks array
+                const absIdx = tasks.indexOf(task);
+                
+                // Format Project Name & Description
+                const parts = task.prj.split('\n');
+                const titleText = parts[0];
+                let scopeHtml = '';
+                const hasSub = parts.length > 1;
+                
+                if (hasSub) {
+                    const subLines = parts.slice(1).join('\n');
+                    scopeHtml = `
+                        <div class="project-title-container">
+                            <div class="description-title">${titleText}</div>
+                            <span class="btn-toggle-desc"><i class="fa-solid fa-chevron-down"></i></span>
+                        </div>
+                        <div class="description-sub collapsed">${subLines}</div>
+                    `;
+                } else {
+                    scopeHtml = `<div class="description-title">${titleText}</div>`;
+                }
+                
+                // Click on row to open modal (unless clicking on toggleable project cell)
+                tr.addEventListener('click', (e) => {
+                    if (e.target.closest('.col-project') && hasSub) {
+                        return;
+                    }
+                    openModal(absIdx);
+                });
+                
+                // Status Badge class
+                let statusClass = 'badge-outline';
+                const st = (task.status || '').toLowerCase();
+                if (st === 'done') statusClass = 'badge done';
+                else if (st === 'dev') statusClass = 'badge dev';
+                else if (st === 'test') statusClass = 'badge test';
+                else if (st === 'ra') statusClass = 'badge ra';
+                else if (st === 'reject') statusClass = 'badge reject';
+                else if (st === 'cancel') statusClass = 'badge cancel';
+                else if (st === 'wait') statusClass = 'badge wait';
+
+                // Render Year
+                const yearBadge = task.year ? `<span class="badge badge-year">${task.year}</span>` : '';
+                
+                // Build Week Columns
+                let weekCellsHtml = '';
+                const currentWeekIdx = getCurrentWeekIndex();
+                for (let idx = 0; idx < 48; idx++) {
+                    if (!isColVisible[idx]) continue; // Skip rendering hidden columns
+                    
+                    const cellVal = task.schedule[idx] || '';
+                    const cleanVal = String(cellVal).trim();
+                    let badgeClass = 'timeline-badge';
+                    
+                    const isCurrentWeek = (idx === currentWeekIdx);
+                    const isPastWeek = (idx < currentWeekIdx);
+                    
+                    let tdClass = 'col-week';
+                    if (isCurrentWeek) tdClass += ' current-week-col';
+                    else if (isPastWeek) tdClass += ' past-week-col';
+                    
+                    if (cleanVal) {
+                        const lowVal = cleanVal.toLowerCase();
+                        let isTargetDate = false;
+                        if (lowVal === 'dev') badgeClass += ' dev';
+                        else if (lowVal === 'sit') badgeClass += ' sit';
+                        else if (isNaN(cleanVal)) badgeClass += ' resource';
+                        else {
+                            badgeClass += ' number';
+                            isTargetDate = true;
+                        }
+                        
+                        if (isTargetDate) {
+                            tdClass += ' target-date-cell';
+                            // Check if the target date is today
+                            const now = new Date();
+                            if (isCurrentWeek && parseInt(cleanVal) === now.getDate()) {
+                                tdClass += ' due-today-cell';
+                                badgeClass += ' due-today-badge';
+                            }
+                        }
+                        
+                        weekCellsHtml += `<td class="${tdClass} week-active"><span class="${badgeClass}" title="${cleanVal}">${cleanVal}</span></td>`;
+                    } else {
+                        weekCellsHtml += `<td class="${tdClass}"></td>`;
+                    }
+                }
+
+                const assigneeBadge = task.assignee ? `<span class="badge-outline" style="color:#a5b4fc; border-color:rgba(165,180,252,0.3); font-size:11px; padding:2px 6px;">${task.assignee}</span>` : '-';
+                tr.innerHTML = `
+                    <td class="col-year">${yearBadge}</td>
+                    <td class="col-project">${scopeHtml}</td>
+                    <td class="col-remark" style="font-size:12px; color:var(--text-secondary); white-space:pre-line;">${task.remark}</td>
+                    <td class="col-release" style="text-align:center;">${task.release ? `<span class="badge-outline" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : ''}</td>
+                    <td class="col-status"><span class="${statusClass}">${task.status || '-'}</span></td>
+                    <td class="col-assignee" style="text-align:center;">${assigneeBadge}</td>
+                    ${weekCellsHtml}
+                `;
+                tableBody.appendChild(tr);
+                
+                if (hasSub) {
+                    const projectCell = tr.querySelector('.col-project');
+                    const sub = projectCell.querySelector('.description-sub');
+                    projectCell.addEventListener('click', (e) => {
+                        const toggleBtn = projectCell.querySelector('.btn-toggle-desc i');
+                        if (sub.classList.contains('collapsed')) {
+                            sub.classList.remove('collapsed');
+                            if (toggleBtn) toggleBtn.className = 'fa-solid fa-chevron-up';
+                        } else {
+                            sub.classList.add('collapsed');
+                            if (toggleBtn) toggleBtn.className = 'fa-solid fa-chevron-down';
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    // Modal Control: View Mode
+    function openModal(taskIdx) {
+        currentTaskIndex = taskIdx;
+        const task = tasks[taskIdx];
+        
+        modalTitleText.textContent = "Task Details";
+        modalWrapper.classList.remove('mode-editing');
+        
+        // Show Category and Year
+        modalTaskCategory.textContent = task.category;
+        modalTaskYear.textContent = task.year || "None Specified";
+        
+        // Scope block
+        const parts = task.prj.split('\n');
+        modalTaskScope.textContent = parts.join('\n');
+        
+        // Remarks
+        if (task.remark) {
+            modalTaskRemark.textContent = task.remark;
+            modalFieldRemark.style.display = 'block';
+        } else {
+            modalFieldRemark.style.display = 'none';
+        }
+        
+        // Release badge
+        modalTaskRelease.innerHTML = task.release ? 
+            `<span class="badge badge-outline" style="color:#60a5fa; font-size:13px; padding:6px 12px; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : 
+            `<span style="color:var(--text-secondary); font-size:13px; font-style:italic;">No Target Release</span>`;
+            
+        // Status badge
+        let statusClass = 'badge-outline';
+        const st = (task.status || '').toLowerCase();
+        if (st === 'done') statusClass = 'badge done';
+        else if (st === 'dev') statusClass = 'badge dev';
+        else if (st === 'test') statusClass = 'badge test';
+        else if (st === 'ra') statusClass = 'badge ra';
+        else if (st === 'reject') statusClass = 'badge reject';
+        else if (st === 'cancel') statusClass = 'badge cancel';
+        else if (st === 'wait') statusClass = 'badge wait';
+        modalTaskStatus.innerHTML = `<span class="${statusClass}" style="font-size:13px; padding:6px 12px;">${task.status || 'UNASSIGNED'}</span>`;
+        
+        // Assignee badge
+        modalTaskAssignee.innerHTML = task.assignee ? 
+            `<span class="badge badge-outline" style="color:#a5b4fc; font-size:13px; padding:6px 12px; border-color:rgba(165,180,252,0.3)">${task.assignee}</span>` : 
+            `<span style="color:var(--text-secondary); font-size:13px; font-style:italic;">Unassigned</span>`;
+        
+        // Timeline Grid (View-Only)
+        modalTaskTimeline.innerHTML = '';
+        let cellIdx = 0;
+        const currentWeekIdx = getCurrentWeekIndex();
+        timelineHeaders.forEach(monthObj => {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'modal-timeline-month';
+            monthDiv.innerHTML = `<div class="modal-timeline-month-title">${monthObj.month}</div>`;
+            
+            const weeksContainer = document.createElement('div');
+            weeksContainer.className = 'modal-timeline-weeks';
+            
+            monthObj.weeks.forEach((wkName, idx) => {
+                const cellVal = task.schedule[cellIdx] ? String(task.schedule[cellIdx]).trim() : '';
+                const weekRow = document.createElement('div');
+                let rowClass = `modal-timeline-week-row ${cellVal ? 'active' : ''}`;
+                if (cellIdx < currentWeekIdx) {
+                    rowClass += ' past-week-row-modal';
+                }
+                
+                let valHtml = '';
+                if (cellVal) {
+                    let badgeClass = 'timeline-badge';
+                    const lowVal = cellVal.toLowerCase();
+                    let isTargetDate = false;
+                    if (lowVal === 'dev') badgeClass += ' dev';
+                    else if (lowVal === 'sit') badgeClass += ' sit';
+                    else if (isNaN(cellVal)) badgeClass += ' resource';
+                    else {
+                        badgeClass += ' number';
+                        isTargetDate = true;
+                    }
+                    
+                    if (isTargetDate) {
+                        const now = new Date();
+                        if (cellIdx === currentWeekIdx && parseInt(cellVal) === now.getDate()) {
+                            badgeClass += ' due-today-badge';
+                            rowClass += ' due-today-row';
+                        }
+                    }
+                    valHtml = `<span class="${badgeClass}">${cellVal}</span>`;
+                } else {
+                    valHtml = `<span style="color:var(--border-color)">-</span>`;
+                }
+                
+                weekRow.className = rowClass;
+                const dateRange = monthObj.ranges[idx];
+                weekRow.innerHTML = `
+                    <span>${wkName} <small style="color:var(--text-secondary); font-size:10px; margin-left:4px;">(${dateRange})</small></span>
+                    <span>${valHtml}</span>
+                `;
+                weeksContainer.appendChild(weekRow);
+                cellIdx++;
+            });
+            
+            monthDiv.appendChild(weeksContainer);
+            modalTaskTimeline.appendChild(monthDiv);
+        });
+
+        detailModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Modal Control: Add New Task
+    function openModalForAdd() {
+        currentTaskIndex = null;
+        modalTitleText.textContent = "Create New Task";
+        modalWrapper.classList.add('mode-editing');
+        
+        // Reset fields
+        formCategorySelect.value = formCategorySelect.options[0].value;
+        formCategoryCustom.value = '';
+        formCategoryCustom.style.display = 'none';
+        
+        formYear.value = "2026";
+        formPrj.value = '';
+        formRemark.value = '';
+        formRelease.value = '';
+        formStatus.value = '';
+        formAssignee.value = '';
+        modalFieldRemark.style.display = 'block';
+        
+        // Show delete button? Hide it since we are adding
+        formDeleteBtn.style.display = 'none';
+        
+        // Populate Timeline inputs in Edit grid (All Empty)
+        modalTaskTimeline.innerHTML = '';
+        let cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'modal-timeline-month';
+            monthDiv.innerHTML = `<div class="modal-timeline-month-title">${monthObj.month}</div>`;
+            
+            const weeksContainer = document.createElement('div');
+            weeksContainer.className = 'modal-timeline-weeks';
+            
+            monthObj.weeks.forEach((wkName, idx) => {
+                const weekRow = document.createElement('div');
+                weekRow.className = 'modal-timeline-week-row';
+                const dateRange = monthObj.ranges[idx];
+                weekRow.innerHTML = `
+                    <span>${wkName} <small style="color:var(--text-secondary); font-size:10px; margin-left:4px;">(${dateRange})</small></span>
+                    <input type="text" class="week-edit-input" data-index="${cellIdx}" placeholder="-" value="">
+                `;
+                weeksContainer.appendChild(weekRow);
+                cellIdx++;
+            });
+            monthDiv.appendChild(weeksContainer);
+            modalTaskTimeline.appendChild(monthDiv);
+        });
+        
+        detailModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Toggle Modal to Edit Mode
+    function enterEditMode() {
+        const task = tasks[currentTaskIndex];
+        modalTitleText.textContent = "Edit Task Details";
+        modalWrapper.classList.add('mode-editing');
+        formDeleteBtn.style.display = 'block';
+        
+        // Pre-populate input values
+        if (Array.from(formCategorySelect.options).some(opt => opt.value === task.category)) {
+            formCategorySelect.value = task.category;
+            formCategoryCustom.style.display = 'none';
+        } else {
+            formCategorySelect.value = "_new_";
+            formCategoryCustom.style.display = 'block';
+            formCategoryCustom.value = task.category;
+        }
+        
+        formYear.value = task.year || '';
+        formPrj.value = task.prj;
+        formRemark.value = task.remark || '';
+        formRelease.value = task.release || '';
+        formStatus.value = task.status;
+        formAssignee.value = task.assignee || '';
+        modalFieldRemark.style.display = 'block';
+        
+        // Populate Timeline weeks in Edit grid
+        modalTaskTimeline.innerHTML = '';
+        let cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'modal-timeline-month';
+            monthDiv.innerHTML = `<div class="modal-timeline-month-title">${monthObj.month}</div>`;
+            
+            const weeksContainer = document.createElement('div');
+            weeksContainer.className = 'modal-timeline-weeks';
+            
+            monthObj.weeks.forEach((wkName, idx) => {
+                const cellVal = task.schedule[cellIdx] ? String(task.schedule[cellIdx]).trim() : '';
+                const weekRow = document.createElement('div');
+                weekRow.className = `modal-timeline-week-row ${cellVal ? 'active' : ''}`;
+                const dateRange = monthObj.ranges[idx];
+                weekRow.innerHTML = `
+                    <span>${wkName} <small style="color:var(--text-secondary); font-size:10px; margin-left:4px;">(${dateRange})</small></span>
+                    <input type="text" class="week-edit-input" data-index="${cellIdx}" placeholder="-" value="${cellVal}">
+                `;
+                weeksContainer.appendChild(weekRow);
+                cellIdx++;
+            });
+            monthDiv.appendChild(weeksContainer);
+            modalTaskTimeline.appendChild(monthDiv);
+        });
+    }
+
+    // Exit Edit mode and restore values
+    function exitEditMode() {
+        openModal(currentTaskIndex);
+    }
+
+    // Close Modal completely
+    function closeModal() {
+        detailModal.classList.remove('active');
+        document.body.style.overflow = '';
+        currentTaskIndex = null;
+    }
+
+    // Save Add or Edit changes
+    function saveChanges() {
+        // Validation
+        const prjName = formPrj.value.trim();
+        if (!prjName) {
+            alert('Please enter a Task Name!');
+            formPrj.focus();
+            return;
+        }
+        
+        let category = formCategorySelect.value;
+        if (category === "_new_") {
+            category = formCategoryCustom.value.trim();
+            if (!category) {
+                alert('Please enter a custom category name!');
+                formCategoryCustom.focus();
+                return;
+            }
+        }
+        
+        // Parse timeline weeks input values
+        const weekInputs = modalTaskTimeline.querySelectorAll('.week-edit-input');
+        const schedule = Array(48).fill("");
+        weekInputs.forEach(input => {
+            const idx = parseInt(input.dataset.index);
+            schedule[idx] = input.value.trim();
+        });
+        
+        const taskData = {
+            year: formYear.value.trim(),
+            prj: prjName,
+            remark: formRemark.value.trim(),
+            release: formRelease.value.trim(),
+            status: formStatus.value,
+            assignee: formAssignee.value.trim(),
+            schedule: schedule,
+            category: category
+        };
+        
+        if (currentTaskIndex === null) {
+            // Adding a new task
+            tasks.push(taskData);
+            alert('New task added successfully!');
+        } else {
+            // Saving edited task
+            tasks[currentTaskIndex] = taskData;
+            alert('Task changes saved successfully!');
+        }
+        
+        saveData();
+        populateCategories();
+        calculateKPIs();
+        renderTable();
+        closeModal();
+    }
+
+    // Delete Task
+    function deleteTask() {
+        if (currentTaskIndex === null) return;
+        
+        if (confirm('Are you sure you want to delete this task? This operation cannot be undone.')) {
+            tasks.splice(currentTaskIndex, 1);
+            saveData();
+            populateCategories();
+            calculateKPIs();
+            renderTable();
+            closeModal();
+            alert('Task deleted successfully.');
+        }
+    }
+
+    // Download/Export tasks.json
+    function exportTasksJSON() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tasks, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "tasks.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        
+        // Show download success instructions
+        alert('File "tasks.json" downloaded successfully!\n\nTo make your changes permanent, please drag the downloaded file into your workspace and overwrite the old one.');
+    }
+
+    // Send Summary Message to LINE Notify
+    function sendLineSummary() {
+        const total = tasks.length;
+        const done = tasks.filter(t => (t.status || '').toLowerCase() === 'done').length;
+        const progress = tasks.filter(t => ['dev', 'test', 'ra'].includes((t.status || '').toLowerCase())).length;
+        const wait = tasks.filter(t => (t.status || '').toLowerCase() === 'wait').length;
+        const cancel = tasks.filter(t => ['cancel', 'reject'].includes((t.status || '').toLowerCase())).length;
+        
+        const timestamp = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
+        const message = `
+📊 CCMS Task Summary 📊
+----------------------------------
+• Total Tasks: ${total}
+• Completed (Done): ${done}
+• Active (Dev/Test/RA): ${progress}
+• Waiting/Pending: ${wait}
+• Cancelled/Rejected: ${cancel}
+----------------------------------
+Sent on: ${timestamp}
+`.trim();
+
+        if (typeof google === 'undefined') {
+            alert('LINE Notification is only available in the Google Apps Script deployment.\n\nSummary message would be:\n\n' + message);
+            return;
+        }
+
+        const notifyBtn = document.getElementById('btn-line-notify');
+        const originalHtml = notifyBtn.innerHTML;
+        notifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+        notifyBtn.disabled = true;
+
+        google.script.run
+            .withSuccessHandler(function() {
+                notifyBtn.innerHTML = originalHtml;
+                notifyBtn.disabled = false;
+                alert('Line summary sent successfully!');
+            })
+            .withFailureHandler(function(err) {
+                notifyBtn.innerHTML = originalHtml;
+                notifyBtn.disabled = false;
+                console.error(err);
+                alert('Failed to send Line Notification!\nError: ' + (err.message || err) + '\n\nMake sure LINE_NOTIFY_TOKEN is set in Google Apps Script Project Settings -> Script Properties.');
+            })
+            .sendLineNotification(message);
+    }
+
+    // Start loading tasks
+    window.addEventListener('DOMContentLoaded', loadTasks);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.env
+
+# Node
+node_modules/
+npm-debug.log*
+
+# clasp credentials (sensitive)
+gas-project/.clasprc.json
+.clasprc.json
+
+# Local scratch
+*.log

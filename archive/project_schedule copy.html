@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCMS Project Schedule Tracking Portal</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #151b2c;
+            --bg-tertiary: #1f2942;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #2a354f;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            
+            --status-done: #10b981;
+            --status-done-bg: rgba(16, 185, 129, 0.12);
+            --status-done-border: rgba(16, 185, 129, 0.3);
+            
+            --status-dev: #3b82f6;
+            --status-dev-bg: rgba(59, 130, 246, 0.12);
+            --status-dev-border: rgba(59, 130, 246, 0.3);
+            
+            --status-test: #0d9488;
+            --status-test-bg: rgba(13, 148, 136, 0.12);
+            --status-test-border: rgba(13, 148, 136, 0.3);
+            
+            --status-ra: #f59e0b;
+            --status-ra-bg: rgba(245, 158, 11, 0.12);
+            --status-ra-border: rgba(245, 158, 11, 0.3);
+            
+            --status-reject: #ef4444;
+            --status-reject-bg: rgba(239, 68, 68, 0.12);
+            --status-reject-border: rgba(239, 68, 68, 0.3);
+            
+            --status-cancel: #6b7280;
+            --status-cancel-bg: rgba(107, 114, 128, 0.12);
+            --status-cancel-border: rgba(107, 114, 128, 0.3);
+            
+            --status-wait: #8b5cf6;
+            --status-wait-bg: rgba(139, 92, 246, 0.12);
+            --status-wait-border: rgba(139, 92, 246, 0.3);
+            
+            --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header section */
+        header {
+            margin-bottom: 32px;
+            position: relative;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #3b82f6, #60a5fa, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Data mode label */
+        .data-mode-badge {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* KPI Dashboard */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .kpi-icon.blue { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .kpi-icon.green { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .kpi-icon.yellow { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .kpi-icon.purple { background-color: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+        .kpi-icon.red { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+
+        .kpi-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-info p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Filter Controls */
+        .controls-bar {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-box input {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px 10px 38px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .category-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .category-select:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Table Wrapper */
+        .table-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* Sticky Headers */
+        thead tr:first-child th {
+            position: sticky;
+            top: 0;
+            background-color: #121828;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        thead tr:nth-child(2) th {
+            position: sticky;
+            top: 36px;
+            background-color: #151b2c;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        th {
+            font-weight: 600;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        /* Highlight category section header row */
+        .category-header-row {
+            background: linear-gradient(90deg, #1e293b 0%, #151b2c 100%);
+        }
+
+        .category-header-row td {
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            padding: 14px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* Specific Column Widths */
+        .col-year { width: 50px; text-align: center; }
+        .col-project { width: 280px; min-width: 200px; }
+        .col-remark { width: 240px; min-width: 180px; }
+        .col-release { width: 120px; text-align: center; }
+        .col-status { width: 90px; text-align: center; }
+        .col-week { width: 35px; min-width: 35px; text-align: center; padding: 4px; }
+
+        /* Row styles */
+        tbody tr.task-row {
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        tbody tr.task-row:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .badge.done { background-color: var(--status-done-bg); color: var(--status-done); border-color: var(--status-done-border); }
+        .badge.dev { background-color: var(--status-dev-bg); color: var(--status-dev); border-color: var(--status-dev-border); }
+        .badge.test { background-color: var(--status-test-bg); color: var(--status-test); border-color: var(--status-test-border); }
+        .badge.ra { background-color: var(--status-ra-bg); color: var(--status-ra); border-color: var(--status-ra-border); }
+        .badge.reject { background-color: var(--status-reject-bg); color: var(--status-reject); border-color: var(--status-reject-border); }
+        .badge.cancel { background-color: var(--status-cancel-bg); color: var(--status-cancel); border-color: var(--status-cancel-border); }
+        .badge.wait { background-color: var(--status-wait-bg); color: var(--status-wait); border-color: var(--status-wait-border); }
+
+        .badge-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+        }
+
+        .badge-year {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Week cells visualization */
+        .timeline-badge {
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .timeline-badge.dev { background-color: #2563eb; color: white; }
+        .timeline-badge.sit { background-color: #0d9488; color: white; }
+        .timeline-badge.resource { background-color: #7c3aed; color: white; }
+        .timeline-badge.number { background-color: #374151; color: #f3f4f6; }
+
+        .week-active {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Multi-line descriptions styling */
+        .description-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .description-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding-left: 8px;
+            border-left: 2px solid var(--accent-color);
+            margin-top: 4px;
+            white-space: pre-line;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 90%;
+            max-width: 650px;
+            max-height: 85vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 20px;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .modal-field {
+            margin-bottom: 20px;
+        }
+
+        .modal-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .modal-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px;
+            white-space: pre-line;
+        }
+
+        .modal-value-flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Timeline block display in modal */
+        .modal-timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .modal-timeline-month {
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .modal-timeline-month-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .modal-timeline-weeks {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 11px;
+        }
+
+        .modal-timeline-week-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 2px 4px;
+            border-radius: 3px;
+        }
+
+        .modal-timeline-week-row.active {
+            background-color: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        /* Legend Footer */
+        .legend-section {
+            margin-top: 32px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .legend-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--border-color);
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+    </style>
+    
+    <!-- Load JS Fallback Data first -->
+    <script src="./tasks.js" defer></script>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Section -->
+    <header>
+        <div class="header-title">
+            <h1>CCMS Project Schedule Tracking Portal</h1>
+            <p>Interactive dashboard and timeline of support tasks, improvements, and releases for Year 2026</p>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div class="badge badge-year" style="font-size: 13px; padding: 6px 12px;">
+                <i class="fa-solid fa-calendar-days" style="margin-right: 6px;"></i>FY 2026
+            </div>
+            <div id="data-mode" class="data-mode-badge">
+                <i class="fa-solid fa-database"></i> Loading Data...
+            </div>
+        </div>
+    </header>
+
+    <!-- KPI Dashboard Row -->
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fa-solid fa-list-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-total">0</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-done">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon yellow"><i class="fa-solid fa-spinner"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-progress">0</h3>
+                <p>In Progress / Active</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon purple"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-wait">0</h3>
+                <p>Waiting / Pending</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon red"><i class="fa-solid fa-ban"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-cancel">0</h3>
+                <p>Cancelled / Rejected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search tasks, descriptions, remarks, or releases...">
+        </div>
+        
+        <div class="filter-buttons">
+            <button class="filter-btn active" data-status="all"><i class="fa-solid fa-globe"></i> All</button>
+            <button class="filter-btn" data-status="done"><i class="fa-solid fa-circle-check"></i> Done</button>
+            <button class="filter-btn" data-status="active"><i class="fa-solid fa-spinner"></i> Active</button>
+            <button class="filter-btn" data-status="wait"><i class="fa-solid fa-hourglass-half"></i> Wait</button>
+            <button class="filter-btn" data-status="cancelled"><i class="fa-solid fa-ban"></i> Cancelled/Rejected</button>
+        </div>
+
+        <select class="category-select" id="category-filter">
+            <option value="all">All Categories</option>
+        </select>
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2" class="col-year">Year</th>
+                    <th rowspan="2" class="col-project">PRJ/MAD/MPS Name & Description</th>
+                    <th rowspan="2" class="col-remark">Remark</th>
+                    <th rowspan="2" class="col-release">Release</th>
+                    <th rowspan="2" class="col-status">Status</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jun</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jul</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Aug</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Sep</th>
+                </tr>
+                <tr>
+                    <th class="col-week">W1</th>
+                    <th class="col-week">W2</th>
+                    <th class="col-week">W3</th>
+                    <th class="col-week">W4</th>
+                    <th class="col-week">W1</th>
+                    <th class="col-week">W2</th>
+                    <th class="col-week">W3</th>
+                    <th class="col-week">W4</th>
+                    <th class="col-week">W1</th>
+                    <th class="col-week">W2</th>
+                    <th class="col-week">W3</th>
+                    <th class="col-week">W4</th>
+                    <th class="col-week">W1</th>
+                    <th class="col-week">W2</th>
+                    <th class="col-week">W3</th>
+                    <th class="col-week">W4</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Data dynamically inserted here -->
+            </tbody>
+        </table>
+
+        <!-- Empty state placeholder -->
+        <div class="empty-state" id="empty-state">
+            <i class="fa-regular fa-folder-open"></i>
+            <h3>No Tasks Found</h3>
+            <p>Try adjusting your search query or filter options.</p>
+        </div>
+    </div>
+
+    <!-- Legend Section -->
+    <div class="legend-section">
+        <h4 class="legend-title"><i class="fa-solid fa-info-circle"></i> Timeline Legend</h4>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #2563eb;"></div>
+                <span>DEV Phase</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #0d9488;"></div>
+                <span>SIT Phase</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #7c3aed;"></div>
+                <span>Assigned Resource</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color-box" style="background-color: #374151;"></div>
+                <span>Effort Metric / Date Indicator</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge done">Done</span>
+                <span>Task Completed</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge dev">Dev</span>
+                <span>Development Stage</span>
+            </div>
+            <div class="legend-item">
+                <span class="badge ra">RA</span>
+                <span>Release Approval / PM</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details Modal -->
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modal-task-title">Task Details</h2>
+            <button class="modal-close-btn" id="modal-close-btn"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-field">
+                <div class="modal-label">Category</div>
+                <div class="modal-value" id="modal-task-category" style="font-weight: 600; color: #60a5fa;"></div>
+            </div>
+            <div class="modal-field">
+                <div class="modal-label">Task Name & Scope Details</div>
+                <div class="modal-value" id="modal-task-scope" style="line-height: 1.6; max-height: 250px; overflow-y: auto;"></div>
+            </div>
+            <div class="modal-field" id="modal-field-remark">
+                <div class="modal-label">Remarks</div>
+                <div class="modal-value" id="modal-task-remark"></div>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+                <div class="modal-field">
+                    <div class="modal-label">Release Version / Target</div>
+                    <div class="modal-value-flex" id="modal-task-release"></div>
+                </div>
+                <div class="modal-field">
+                    <div class="modal-label">Status</div>
+                    <div class="modal-value-flex" id="modal-task-status"></div>
+                </div>
+            </div>
+            <div class="modal-field">
+                <div class="modal-label">Weekly Schedule Allocation</div>
+                <div class="modal-timeline-grid" id="modal-task-timeline">
+                    <!-- Dynamic modal weeks timeline -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let tasks = [];
+    
+    // Elements
+    const tableBody = document.getElementById('table-body');
+    const searchInput = document.getElementById('search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const categoryFilter = document.getElementById('category-filter');
+    const emptyState = document.getElementById('empty-state');
+    const dataModeBadge = document.getElementById('data-mode');
+    
+    // KPI elements
+    const statTotal = document.getElementById('stat-total');
+    const statDone = document.getElementById('stat-done');
+    const statProgress = document.getElementById('stat-progress');
+    const statWait = document.getElementById('stat-wait');
+    const statCancel = document.getElementById('stat-cancel');
+    
+    // Modal elements
+    const detailModal = document.getElementById('detail-modal');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalTaskTitle = document.getElementById('modal-task-title');
+    const modalTaskCategory = document.getElementById('modal-task-category');
+    const modalTaskScope = document.getElementById('modal-task-scope');
+    const modalTaskRemark = document.getElementById('modal-task-remark');
+    const modalFieldRemark = document.getElementById('modal-field-remark');
+    const modalTaskRelease = document.getElementById('modal-task-release');
+    const modalTaskStatus = document.getElementById('modal-task-status');
+    const modalTaskTimeline = document.getElementById('modal-task-timeline');
+
+    // Months and Weeks
+    const timelineHeaders = [
+        { month: 'Jun', weeks: ['W1', 'W2', 'W3', 'W4'] },
+        { month: 'Jul', weeks: ['W1', 'W2', 'W3', 'W4'] },
+        { month: 'Aug', weeks: ['W1', 'W2', 'W3', 'W4'] },
+        { month: 'Sep', weeks: ['W1', 'W2', 'W3', 'W4'] }
+    ];
+
+    // Current filters state
+    let activeStatusFilter = 'all';
+    let activeCategoryFilter = 'all';
+    let searchQuery = '';
+
+    // Fetch and Load Tasks Data
+    async function loadTasks() {
+        // Try to fetch standard tasks.json (works on web servers)
+        try {
+            const response = await fetch('./tasks.json');
+            if (response.ok) {
+                tasks = await response.json();
+                dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> tasks.json (JSON Mode)';
+                dataModeBadge.style.color = '#34d399';
+                dataModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                dataModeBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                init();
+                return;
+            }
+        } catch (error) {
+            console.warn('Could not fetch tasks.json (probably CORS file:// protocol). Checking tasks.js fallback...', error);
+        }
+        
+        // Fallback: use window.tasksFallback from tasks.js (works on local file double-click)
+        if (typeof window.tasksFallback !== 'undefined') {
+            tasks = window.tasksFallback;
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-file-code"></i> tasks.js (Local Fallback)';
+            dataModeBadge.style.color = '#60a5fa';
+            dataModeBadge.style.borderColor = 'rgba(96, 165, 250, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(96, 165, 250, 0.1)';
+            init();
+        } else {
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Load Failed';
+            dataModeBadge.style.color = '#f87171';
+            dataModeBadge.style.borderColor = 'rgba(248, 113, 113, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(248, 113, 113, 0.1)';
+            console.error('Failed to load both tasks.json and tasks.js!');
+        }
+    }
+
+    // Init UI
+    function init() {
+        populateCategories();
+        calculateKPIs();
+        renderTable();
+        
+        // Event Listeners
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase();
+            renderTable();
+        });
+        
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                filterBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                activeStatusFilter = btn.dataset.status;
+                renderTable();
+            });
+        });
+        
+        categoryFilter.addEventListener('change', (e) => {
+            activeCategoryFilter = e.target.value;
+            renderTable();
+        });
+        
+        modalCloseBtn.addEventListener('click', closeModal);
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal) closeModal();
+        });
+        
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    }
+
+    // Populate Category Dropdown
+    function populateCategories() {
+        // Clear all except first
+        categoryFilter.innerHTML = '<option value="all">All Categories</option>';
+        const categories = [...new Set(tasks.map(t => t.category))];
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categoryFilter.appendChild(option);
+        });
+    }
+
+    // Calculate KPI Stats
+    function calculateKPIs() {
+        const total = tasks.length;
+        const done = tasks.filter(t => t.status.toLowerCase() === 'done').length;
+        const progress = tasks.filter(t => ['dev', 'test', 'ra'].includes(t.status.toLowerCase())).length;
+        const wait = tasks.filter(t => t.status.toLowerCase() === 'wait').length;
+        const cancel = tasks.filter(t => ['cancel', 'reject'].includes(t.status.toLowerCase())).length;
+        
+        statTotal.textContent = total;
+        statDone.textContent = done;
+        statProgress.textContent = progress;
+        statWait.textContent = wait;
+        statCancel.textContent = cancel;
+    }
+
+    // Match status group
+    function matchesStatus(taskStatus, filter) {
+        const status = taskStatus.toLowerCase();
+        if (filter === 'all') return true;
+        if (filter === 'done') return status === 'done';
+        if (filter === 'active') return ['dev', 'test', 'ra'].includes(status);
+        if (filter === 'wait') return status === 'wait';
+        if (filter === 'cancelled') return ['cancel', 'reject'].includes(status);
+        return false;
+    }
+
+    // Render Table Body
+    function renderTable() {
+        tableBody.innerHTML = '';
+        
+        // Group tasks by category
+        const filteredTasks = tasks.filter(t => {
+            const matchesSearch = t.prj.toLowerCase().includes(searchQuery) || 
+                                  t.remark.toLowerCase().includes(searchQuery) ||
+                                  t.release.toLowerCase().includes(searchQuery) ||
+                                  t.category.toLowerCase().includes(searchQuery);
+                                  
+            const matchesStatusFilter = matchesStatus(t.status, activeStatusFilter);
+            const matchesCategory = activeCategoryFilter === 'all' || t.category === activeCategoryFilter;
+            
+            return matchesSearch && matchesStatusFilter && matchesCategory;
+        });
+
+        if (filteredTasks.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        } else {
+            emptyState.style.display = 'none';
+        }
+
+        // Categorize filtered tasks for display
+        const grouped = {};
+        filteredTasks.forEach(task => {
+            if (!grouped[task.category]) {
+                grouped[task.category] = [];
+            }
+            grouped[task.category].push(task);
+        });
+
+        // Loop through each category and render rows
+        Object.keys(grouped).forEach(cat => {
+            // Render section header
+            const headerRow = document.createElement('tr');
+            headerRow.className = 'category-header-row';
+            headerRow.innerHTML = `<td colspan="21"><i class="fa-solid fa-folder-open" style="margin-right: 8px;"></i>${cat}</td>`;
+            tableBody.appendChild(headerRow);
+            
+            // Render tasks in category
+            grouped[cat].forEach(task => {
+                const tr = document.createElement('tr');
+                tr.className = 'task-row';
+                tr.addEventListener('click', () => openModal(task));
+                
+                // Format Project Name & Description
+                const parts = task.prj.split('\n');
+                const titleText = parts[0];
+                let scopeHtml = `<div class="description-title">${titleText}</div>`;
+                if (parts.length > 1) {
+                    const subLines = parts.slice(1).join('\n');
+                    scopeHtml += `<div class="description-sub">${subLines}</div>`;
+                }
+                
+                // Status Badge class
+                let statusClass = 'badge-outline';
+                const st = task.status.toLowerCase();
+                if (st === 'done') statusClass = 'badge done';
+                else if (st === 'dev') statusClass = 'badge dev';
+                else if (st === 'test') statusClass = 'badge test';
+                else if (st === 'ra') statusClass = 'badge ra';
+                else if (st === 'reject') statusClass = 'badge reject';
+                else if (st === 'cancel') statusClass = 'badge cancel';
+                else if (st === 'wait') statusClass = 'badge wait';
+
+                // Render Year
+                const yearBadge = task.year ? `<span class="badge badge-year">${task.year}</span>` : '';
+                
+                // Build Week Columns
+                let weekCellsHtml = '';
+                task.schedule.forEach(cellVal => {
+                    const cleanVal = cellVal.trim();
+                    let badgeClass = 'timeline-badge';
+                    
+                    if (cleanVal) {
+                        const lowVal = cleanVal.toLowerCase();
+                        if (lowVal === 'dev') badgeClass += ' dev';
+                        else if (lowVal === 'sit') badgeClass += ' sit';
+                        else if (isNaN(cleanVal)) badgeClass += ' resource';
+                        else badgeClass += ' number';
+                        
+                        weekCellsHtml += `<td class="col-week week-active"><span class="${badgeClass}" title="${cleanVal}">${cleanVal}</span></td>`;
+                    } else {
+                        weekCellsHtml += `<td class="col-week"></td>`;
+                    }
+                });
+
+                tr.innerHTML = `
+                    <td class="col-year">${yearBadge}</td>
+                    <td class="col-project">${scopeHtml}</td>
+                    <td class="col-remark" style="font-size:12px; color:var(--text-secondary); white-space:pre-line;">${task.remark}</td>
+                    <td class="col-release" style="text-align:center;">${task.release ? `<span class="badge-outline" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : ''}</td>
+                    <td class="col-status"><span class="${statusClass}">${task.status || '-'}</span></td>
+                    ${weekCellsHtml}
+                `;
+                tableBody.appendChild(tr);
+            });
+        });
+    }
+
+    // Modal Control
+    function openModal(task) {
+        modalTaskTitle.textContent = task.prj.split('\n')[0];
+        modalTaskCategory.textContent = task.category;
+        
+        // Scope block
+        const parts = task.prj.split('\n');
+        modalTaskScope.textContent = parts.join('\n');
+        
+        // Remarks
+        if (task.remark) {
+            modalTaskRemark.textContent = task.remark;
+            modalFieldRemark.style.display = 'block';
+        } else {
+            modalFieldRemark.style.display = 'none';
+        }
+        
+        // Release badge
+        modalTaskRelease.innerHTML = task.release ? 
+            `<span class="badge badge-outline" style="color:#60a5fa; font-size:13px; padding:6px 12px; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : 
+            `<span style="color:var(--text-secondary); font-size:13px; font-style:italic;">No Target Release</span>`;
+            
+        // Status badge
+        let statusClass = 'badge-outline';
+        const st = task.status.toLowerCase();
+        if (st === 'done') statusClass = 'badge done';
+        else if (st === 'dev') statusClass = 'badge dev';
+        else if (st === 'test') statusClass = 'badge test';
+        else if (st === 'ra') statusClass = 'badge ra';
+        else if (st === 'reject') statusClass = 'badge reject';
+        else if (st === 'cancel') statusClass = 'badge cancel';
+        else if (st === 'wait') statusClass = 'badge wait';
+        modalTaskStatus.innerHTML = `<span class="${statusClass}" style="font-size:13px; padding:6px 12px;">${task.status || 'UNASSIGNED'}</span>`;
+        
+        // Timeline Grid in Modal
+        modalTaskTimeline.innerHTML = '';
+        
+        let cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'modal-timeline-month';
+            monthDiv.innerHTML = `<div class="modal-timeline-month-title">${monthObj.month}</div>`;
+            
+            const weeksContainer = document.createElement('div');
+            weeksContainer.className = 'modal-timeline-weeks';
+            
+            monthObj.weeks.forEach(wkName => {
+                const cellVal = task.schedule[cellIdx] ? task.schedule[cellIdx].trim() : '';
+                const weekRow = document.createElement('div');
+                weekRow.className = `modal-timeline-week-row ${cellVal ? 'active' : ''}`;
+                
+                let valHtml = '';
+                if (cellVal) {
+                    let badgeClass = 'timeline-badge';
+                    const lowVal = cellVal.toLowerCase();
+                    if (lowVal === 'dev') badgeClass += ' dev';
+                    else if (lowVal === 'sit') badgeClass += ' sit';
+                    else if (isNaN(cellVal)) badgeClass += ' resource';
+                    else badgeClass += ' number';
+                    valHtml = `<span class="${badgeClass}">${cellVal}</span>`;
+                } else {
+                    valHtml = `<span style="color:var(--border-color)">-</span>`;
+                }
+                
+                weekRow.innerHTML = `
+                    <span>${wkName}</span>
+                    <span>${valHtml}</span>
+                `;
+                weeksContainer.appendChild(weekRow);
+                cellIdx++;
+            });
+            
+            monthDiv.appendChild(weeksContainer);
+            modalTaskTimeline.appendChild(monthDiv);
+        });
+
+        detailModal.classList.add('active');
+        document.body.style.overflow = 'hidden'; // prevent bg scroll
+    }
+
+    function closeModal() {
+        detailModal.classList.remove('active');
+        document.body.style.overflow = ''; // restore scroll
+    }
+
+    // Start loading tasks
+    window.addEventListener('DOMContentLoaded', loadTasks);
+</script>
+</body>
+</html>

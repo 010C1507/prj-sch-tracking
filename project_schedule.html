@@ -1,0 +1,3851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCMS Project Schedule Tracking Portal</title>
+    <!-- Google Fonts Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #151b2c;
+            --bg-tertiary: #1f2942;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --border-color: #2a354f;
+            --accent-color: #3b82f6;
+            --accent-hover: #60a5fa;
+            
+            --status-done: #10b981;
+            --status-done-bg: rgba(16, 185, 129, 0.12);
+            --status-done-border: rgba(16, 185, 129, 0.3);
+            
+            --status-dev: #3b82f6;
+            --status-dev-bg: rgba(59, 130, 246, 0.12);
+            --status-dev-border: rgba(59, 130, 246, 0.3);
+            
+            --status-test: #0d9488;
+            --status-test-bg: rgba(13, 148, 136, 0.12);
+            --status-test-border: rgba(13, 148, 136, 0.3);
+            
+            --status-ra: #f59e0b;
+            --status-ra-bg: rgba(245, 158, 11, 0.12);
+            --status-ra-border: rgba(245, 158, 11, 0.3);
+            
+            --status-reject: #ef4444;
+            --status-reject-bg: rgba(239, 68, 68, 0.12);
+            --status-reject-border: rgba(239, 68, 68, 0.3);
+            
+            --status-cancel: #6b7280;
+            --status-cancel-bg: rgba(107, 114, 128, 0.12);
+            --status-cancel-border: rgba(107, 114, 128, 0.3);
+            
+            --status-wait: #8b5cf6;
+            --status-wait-bg: rgba(139, 92, 246, 0.12);
+            --status-wait-border: rgba(139, 92, 246, 0.3);
+            
+            --status-uatsignoff: #0ea5e9;
+            --status-uatsignoff-bg: rgba(14, 165, 233, 0.12);
+            --status-uatsignoff-border: rgba(14, 165, 233, 0.3);
+            
+            --font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            line-height: 1.5;
+            padding: 24px;
+            min-height: 100vh;
+        }
+
+        /* Container */
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Header section */
+        header {
+            margin-bottom: 32px;
+            position: relative;
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e293b 100%);
+            border: 1px solid var(--border-color);
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .header-title h1 {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #3b82f6, #60a5fa, #10b981);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .header-title p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Action Buttons Group */
+        .action-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            font-family: var(--font-family);
+            transition: var(--transition-smooth);
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .btn-success {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        .btn-success:hover {
+            background-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border-color: rgba(239, 68, 68, 0.3);
+        }
+        .btn-danger:hover {
+            background-color: rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-primary);
+            color: var(--text-secondary);
+            border-color: var(--border-color);
+        }
+        .btn-secondary:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Data mode label */
+        .data-mode-badge {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* KPI Dashboard */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: var(--transition-smooth);
+        }
+
+        .kpi-card:hover {
+            transform: translateY(-2px);
+            border-color: var(--accent-color);
+        }
+
+        .kpi-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .kpi-icon.blue { background-color: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+        .kpi-icon.green { background-color: rgba(16, 185, 129, 0.15); color: #10b981; }
+        .kpi-icon.yellow { background-color: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+        .kpi-icon.purple { background-color: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+        .kpi-icon.red { background-color: rgba(239, 68, 68, 0.15); color: #ef4444; }
+        .kpi-icon.orange { background-color: rgba(249, 115, 22, 0.15); color: #f97316; }
+
+        @keyframes kpi-warning-pulse {
+            0% { border-color: var(--border-color); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+            50% { border-color: rgba(249, 115, 22, 0.6); box-shadow: 0 0 15px rgba(249, 115, 22, 0.4); }
+            100% { border-color: var(--border-color); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2); }
+        }
+
+        .kpi-card.has-due-today {
+            animation: kpi-warning-pulse 2s infinite ease-in-out;
+            border-color: rgba(249, 115, 22, 0.4);
+        }
+
+        .kpi-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .kpi-info p {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        /* Filter Controls */
+        .controls-bar {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1;
+            min-width: 250px;
+            max-width: 400px;
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-secondary);
+        }
+
+        .search-box input {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px 10px 38px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .filter-btn:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        .filter-btn.active {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+            color: white;
+        }
+
+        .category-select {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 16px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 13px;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .category-select:focus {
+            border-color: var(--accent-color);
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .exclude-toggle-btn {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px 12px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: var(--font-family);
+            font-size: 13px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .exclude-toggle-btn:hover:not(:disabled) {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .exclude-toggle-btn.active {
+            background-color: rgba(239, 68, 68, 0.15);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .exclude-toggle-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .chips-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        .category-chip {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 4px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: var(--transition-smooth);
+        }
+
+        .category-chip:hover {
+            border-color: var(--accent-color);
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        .category-chip i {
+            cursor: pointer;
+            color: var(--text-secondary);
+            font-size: 10px;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+        }
+
+        .category-chip i:hover {
+            color: #ffffff;
+            background-color: #ef4444;
+        }
+
+        .current-week-col {
+            position: relative;
+        }
+
+        .current-week-col::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background-color: #ef4444;
+            z-index: 5;
+            pointer-events: none;
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.6);
+            opacity: 0.85;
+        }
+
+        /* Table Wrapper */
+        .table-container {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13px;
+        }
+
+        /* Sticky Headers */
+        thead tr:first-child th {
+            position: sticky;
+            top: 0;
+            background-color: #121828;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        thead tr:nth-child(2) th {
+            position: sticky;
+            top: 36px;
+            background-color: #151b2c;
+            border-bottom: 2px solid var(--border-color);
+            z-index: 10;
+        }
+
+        th {
+            font-weight: 600;
+            padding: 10px 14px;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            border-right: 1px solid var(--border-color);
+        }
+
+        th:last-child {
+            border-right: none;
+        }
+
+        td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        td:last-child {
+            border-right: none;
+        }
+
+        /* Highlight category section header row */
+        .category-header-row {
+            background: linear-gradient(90deg, #1e293b 0%, #151b2c 100%);
+        }
+
+        .category-header-row td {
+            font-weight: 700;
+            color: #60a5fa;
+            font-size: 14px;
+            letter-spacing: 0.5px;
+            padding: 14px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* Specific Column Widths */
+        .col-year { width: 50px; text-align: center; }
+        .col-project { width: 280px; min-width: 200px; }
+        .col-remark { width: 240px; min-width: 180px; }
+        .col-release { width: 120px; text-align: center; }
+        .col-status { width: 90px; text-align: center; }
+        .col-assignee { width: 100px; text-align: center; }
+        .col-week { width: 35px; min-width: 35px; text-align: center; padding: 4px; }
+
+        /* Row styles */
+        tbody tr.task-row {
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+        }
+
+        tbody tr.task-row:hover {
+            background-color: rgba(59, 130, 246, 0.05);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            border: 1px solid transparent;
+        }
+
+        .badge.done { background-color: var(--status-done-bg); color: var(--status-done); border-color: var(--status-done-border); }
+        .badge.dev { background-color: var(--status-dev-bg); color: var(--status-dev); border-color: var(--status-dev-border); }
+        .badge.test { background-color: var(--status-test-bg); color: var(--status-test); border-color: var(--status-test-border); }
+        .badge.ra { background-color: var(--status-ra-bg); color: var(--status-ra); border-color: var(--status-ra-border); }
+        .badge.reject { background-color: var(--status-reject-bg); color: var(--status-reject); border-color: var(--status-reject-border); }
+        .badge.cancel { background-color: var(--status-cancel-bg); color: var(--status-cancel); border-color: var(--status-cancel-border); }
+        .badge.wait { background-color: var(--status-wait-bg); color: var(--status-wait); border-color: var(--status-wait-border); }
+        .badge.uatsignoff { background-color: var(--status-uatsignoff-bg); color: var(--status-uatsignoff); border-color: var(--status-uatsignoff-border); }
+
+        .badge-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-weight: 500;
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-size: 10px;
+        }
+
+        .badge-year {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: #a5b4fc;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+
+        /* Week cells visualization */
+        .timeline-badge {
+            font-size: 10px;
+            padding: 2px 4px;
+            border-radius: 4px;
+            font-weight: 600;
+            display: inline-block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .timeline-badge.dev { background-color: #2563eb; color: white; }
+        .timeline-badge.sit { background-color: #0d9488; color: white; }
+        .timeline-badge.resource { background-color: #7c3aed; color: white; }
+        .timeline-badge.number { 
+            background-color: #10b981; 
+            color: white; 
+            box-shadow: 0 0 6px rgba(16, 185, 129, 0.5);
+        }
+
+        .target-date-cell {
+            position: relative;
+            background-color: rgba(16, 185, 129, 0.12) !important;
+        }
+
+        .target-date-cell::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 2px solid #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.7), inset 0 0 8px rgba(16, 185, 129, 0.4);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Animated border and badge for target dates that match today's date */
+        @keyframes due-today-pulse {
+            0% {
+                border-color: #ef4444;
+                box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 0 10px rgba(239, 68, 68, 0.6);
+            }
+            50% {
+                border-color: #f97316;
+                box-shadow: 0 0 20px rgba(249, 115, 22, 1), inset 0 0 14px rgba(249, 115, 22, 0.8);
+            }
+            100% {
+                border-color: #ef4444;
+                box-shadow: 0 0 12px rgba(239, 68, 68, 0.9), inset 0 0 10px rgba(239, 68, 68, 0.6);
+            }
+        }
+
+        .due-today-cell::before {
+            animation: due-today-pulse 1.5s infinite ease-in-out !important;
+            border: 2px solid #ef4444 !important;
+        }
+        
+        .timeline-badge.due-today-badge {
+            background-color: #ef4444 !important;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+            animation: due-badge-pulse 1.5s infinite ease-in-out;
+        }
+        
+        @keyframes due-badge-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+
+        /* Past weeks grey overlay style */
+        .past-week-col {
+            background-color: rgba(15, 23, 42, 0.45) !important;
+            opacity: 0.65;
+            position: relative;
+        }
+
+        .past-week-col::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.02) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.02) 50%, rgba(255, 255, 255, 0.02) 75%, transparent 75%, transparent);
+            background-size: 8px 8px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .past-week-col .timeline-badge {
+            opacity: 0.6;
+            filter: grayscale(50%);
+        }
+
+
+        .week-active:not(.target-date-cell) {
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Multi-line descriptions styling */
+        .col-project {
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .col-project:hover .description-title {
+            color: var(--accent-hover);
+        }
+
+        .project-title-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .btn-toggle-desc {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 11px;
+            cursor: pointer;
+            padding: 2px 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-smooth);
+        }
+
+        .btn-toggle-desc:hover {
+            color: var(--accent-color);
+        }
+
+        .description-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            transition: var(--transition-smooth);
+        }
+
+        .description-sub {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding-left: 8px;
+            border-left: 2px solid var(--accent-color);
+            margin-top: 6px;
+            white-space: pre-line;
+            overflow: hidden;
+            max-height: 500px;
+            opacity: 1;
+            transition: max-height 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1), margin-top 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .description-sub.collapsed {
+            max-height: 0;
+            opacity: 0;
+            margin-top: 0;
+            border-left-color: transparent;
+            padding-top: 0;
+            padding-bottom: 0;
+        }
+
+        /* Modal styling */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 750px;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            transform: scale(0.95);
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-banner {
+            height: 120px;
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .modal-close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: rgba(255, 255, 255, 0.15);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            transition: var(--transition-smooth);
+            z-index: 15;
+        }
+
+        .modal-close-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            transform: rotate(90deg);
+        }
+
+        .modal-avatar {
+            position: absolute;
+            top: 70px;
+            left: 36px;
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            border: 5px solid var(--bg-secondary);
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 700;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            z-index: 10;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .modal-header-info {
+            margin-top: 50px;
+            padding: 0 36px 16px 36px;
+            flex-shrink: 0;
+        }
+
+        .modal-header-info h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            line-height: 1.3;
+        }
+
+        .modal-header-info .subtitle {
+            font-size: 13px;
+            color: var(--accent-hover);
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-header-info .meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .modal-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 36px;
+            background: var(--bg-secondary);
+            gap: 16px;
+            flex-shrink: 0;
+        }
+
+        .modal-tab-btn {
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 12px 4px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-tab-btn.active {
+            color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
+        }
+
+        .modal-tab-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 24px 36px;
+            background-color: var(--bg-primary);
+            overflow-y: auto;
+            flex-grow: 1;
+        }
+
+        .modal-tab-pane {
+            display: none;
+        }
+
+        .modal-tab-pane.active {
+            display: block;
+        }
+
+        .modal-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .modal-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-card-title {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 6px;
+        }
+
+        .modal-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 16px;
+        }
+
+        .modal-field {
+            margin-bottom: 16px;
+        }
+
+        .modal-field:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .modal-value {
+            font-size: 13.5px;
+            color: var(--text-primary);
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            white-space: pre-line;
+            transition: var(--transition-smooth);
+            min-height: 40px;
+        }
+
+        .modal-value-flex {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        /* Form Controls inside Modal */
+        .modal-input, .modal-textarea, .modal-select {
+            width: 100%;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 12px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .modal-input:focus, .modal-textarea:focus, .modal-select:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+        }
+
+        .modal-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* Timeline block display in modal */
+        .modal-timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background-color: transparent;
+            padding: 0;
+            border-radius: 0;
+            border: none;
+        }
+
+        .modal-timeline-month {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .modal-timeline-month-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-hover);
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .modal-timeline-weeks {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 11px;
+        }
+
+        .modal-timeline-week-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 3px 6px;
+            border-radius: 5px;
+            border: 1px solid transparent;
+            background-color: var(--bg-primary);
+        }
+
+        .modal-timeline-week-row.active {
+            background-color: rgba(59, 130, 246, 0.1);
+            border-color: rgba(59, 130, 246, 0.25);
+        }
+
+        .modal-timeline-week-row.due-today-row {
+            background-color: rgba(239, 68, 68, 0.12) !important;
+            border-color: rgba(239, 68, 68, 0.3) !important;
+            box-shadow: 0 0 6px rgba(239, 68, 68, 0.2) !important;
+            font-weight: bold;
+        }
+
+        .modal-timeline-week-row.past-week-row-modal {
+            opacity: 0.5;
+            background-color: rgba(15, 23, 42, 0.1) !important;
+            border-color: transparent !important;
+        }
+
+        .modal-timeline-week-row.past-week-row-modal .timeline-badge {
+            filter: grayscale(60%);
+            opacity: 0.6;
+        }
+
+        /* Editing week inputs */
+        .week-edit-input {
+            width: 44px;
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 9px;
+            padding: 2px;
+            border-radius: 4px;
+            text-align: center;
+            outline: none;
+        }
+        .week-edit-input:focus {
+            border-color: var(--accent-color);
+        }
+
+        /* Modal Footer Action Bar */
+        .modal-footer {
+            padding: 16px 36px;
+            background: var(--bg-secondary);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        /* Mode Swapping visibility */
+        .view-only { display: block; }
+        .edit-only { display: none; }
+
+        .modal-content.mode-editing .view-only { display: none; }
+        .modal-content.mode-editing .edit-only { display: block; }
+
+        /* Legend Footer */
+        .legend-section {
+            margin-top: 32px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px 24px;
+        }
+
+        .legend-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .legend-color-box {
+            width: 14px;
+            height: 14px;
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Empty state styling */
+        .empty-state {
+            padding: 60px 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            color: var(--border-color);
+        }
+
+        .empty-state h3 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        /* My Today Styling */
+        .my-today-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid #f59e0b;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .my-today-title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #f59e0b;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .my-today-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .my-today-item {
+            background-color: rgba(245, 158, 11, 0.03);
+            border: 1px solid rgba(245, 158, 11, 0.12);
+            border-radius: 8px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            transition: var(--transition-smooth);
+        }
+        .my-today-item:hover {
+            border-color: rgba(245, 158, 11, 0.25);
+            background-color: rgba(245, 158, 11, 0.06);
+        }
+        .my-today-content {
+            flex-grow: 1;
+        }
+        .my-today-text {
+            color: var(--text-primary);
+            font-size: 13.5px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: pre-line;
+        }
+        .my-today-prj {
+            color: var(--text-secondary);
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .my-today-action {
+            flex-shrink: 0;
+        }
+        .btn-today-resolve {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 6px 12px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-today-resolve:hover {
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.3);
+            background-color: rgba(245, 158, 11, 0.1);
+        }
+
+        /* ===== Multi-Item Schedule Styles ===== */
+
+        /* Item type badge colors */
+        .sch-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.3;
+        }
+        .sch-badge.RA     { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.35); }
+        .sch-badge.DEV    { background: rgba(37,99,235,0.18);  color: #60a5fa; border: 1px solid rgba(37,99,235,0.35); }
+        .sch-badge.SIT    { background: rgba(13,148,136,0.18); color: #2dd4bf; border: 1px solid rgba(13,148,136,0.35); }
+        .sch-badge.UAT    { background: rgba(14,165,233,0.18); color: #38bdf8; border: 1px solid rgba(14,165,233,0.35); }
+        .sch-badge.TEST   { background: rgba(124,58,237,0.18); color: #c084fc; border: 1px solid rgba(124,58,237,0.35); }
+        .sch-badge.SIGNOFF{ background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+        .sch-badge.CHANGE { background: rgba(249,115,22,0.18); color: #fb923c; border: 1px solid rgba(249,115,22,0.35); }
+        .sch-badge.DEPLOY { background: rgba(16,185,129,0.2);  color: #34d399; border: 1px solid rgba(16,185,129,0.45); box-shadow: 0 0 5px rgba(16,185,129,0.3); }
+        .sch-badge.CUSTOM { background: rgba(107,114,128,0.18);color: #9ca3af; border: 1px solid rgba(107,114,128,0.35); }
+
+        /* Table week cell: stack multiple items vertically */
+        .week-items-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            align-items: center;
+        }
+
+        /* Wider week column when there are items */
+        td.col-week.has-items {
+            min-width: 52px;
+        }
+
+        /* Modal view: item list */
+        .modal-week-item-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .modal-week-item-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .modal-week-item-tag.RA     { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .modal-week-item-tag.DEV    { background: rgba(37,99,235,0.15);  color: #60a5fa; border: 1px solid rgba(37,99,235,0.3); }
+        .modal-week-item-tag.SIT    { background: rgba(13,148,136,0.15); color: #2dd4bf; border: 1px solid rgba(13,148,136,0.3); }
+        .modal-week-item-tag.UAT    { background: rgba(14,165,233,0.15); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3); }
+        .modal-week-item-tag.TEST   { background: rgba(124,58,237,0.15); color: #c084fc; border: 1px solid rgba(124,58,237,0.3); }
+        .modal-week-item-tag.SIGNOFF{ background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .modal-week-item-tag.CHANGE { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+        .modal-week-item-tag.DEPLOY { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); box-shadow: 0 0 6px rgba(16,185,129,0.25); }
+        .modal-week-item-tag.CUSTOM { background: rgba(107,114,128,0.15);color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+
+        /* Edit week row redesign */
+        .week-edit-row {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 6px 8px;
+            margin-bottom: 4px;
+            transition: border-color 0.2s ease;
+        }
+        .week-edit-row:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+        }
+        .week-edit-row.has-items {
+            border-color: rgba(59, 130, 246, 0.25);
+            background-color: rgba(59, 130, 246, 0.04);
+        }
+        .week-edit-row.past-week {
+            opacity: 0.5;
+        }
+
+        .week-edit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0;
+        }
+        .week-edit-header.has-items-header {
+            margin-bottom: 6px;
+        }
+
+        .week-edit-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .week-item-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            margin-bottom: 4px;
+        }
+
+        .week-item-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 10px;
+            font-weight: 600;
+            cursor: default;
+        }
+        .week-item-chip.RA     { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+        .week-item-chip.DEV    { background: rgba(37,99,235,0.15);  color: #60a5fa; border: 1px solid rgba(37,99,235,0.3); }
+        .week-item-chip.SIT    { background: rgba(13,148,136,0.15); color: #2dd4bf; border: 1px solid rgba(13,148,136,0.3); }
+        .week-item-chip.UAT    { background: rgba(14,165,233,0.15); color: #38bdf8; border: 1px solid rgba(14,165,233,0.3); }
+        .week-item-chip.TEST   { background: rgba(124,58,237,0.15); color: #c084fc; border: 1px solid rgba(124,58,237,0.3); }
+        .week-item-chip.SIGNOFF{ background: rgba(16,185,129,0.15); color: #34d399; border: 1px solid rgba(16,185,129,0.3); }
+        .week-item-chip.CHANGE { background: rgba(249,115,22,0.15); color: #fb923c; border: 1px solid rgba(249,115,22,0.3); }
+        .week-item-chip.DEPLOY { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+        .week-item-chip.CUSTOM { background: rgba(107,114,128,0.15);color: #9ca3af; border: 1px solid rgba(107,114,128,0.3); }
+
+        .week-item-chip .chip-remove {
+            cursor: pointer;
+            opacity: 0.6;
+            font-size: 9px;
+            transition: opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        .week-item-chip .chip-remove:hover {
+            opacity: 1;
+            background-color: rgba(239, 68, 68, 0.3);
+            color: #f87171;
+        }
+
+        .btn-add-week-item {
+            background: none;
+            border: 1px dashed var(--border-color);
+            color: var(--text-secondary);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+            font-family: var(--font-family);
+        }
+        .btn-add-week-item:hover {
+            border-color: var(--accent-color);
+            color: var(--accent-hover);
+            background-color: rgba(59, 130, 246, 0.06);
+        }
+
+        /* Inline add-item form */
+        .week-add-form {
+            display: none;
+            margin-top: 6px;
+            background: var(--bg-tertiary);
+            border: 1px solid rgba(59,130,246,0.25);
+            border-radius: 8px;
+            padding: 8px;
+            gap: 6px;
+            flex-direction: column;
+        }
+        .week-add-form.open {
+            display: flex;
+        }
+        .week-add-form-row {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .week-add-form select,
+        .week-add-form input[type="text"] {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 5px 8px;
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s ease;
+        }
+        .week-add-form select:focus,
+        .week-add-form input[type="text"]:focus {
+            border-color: var(--accent-color);
+        }
+        .week-add-form select {
+            min-width: 100px;
+        }
+        .week-add-form input[type="text"] {
+            flex: 1;
+            min-width: 80px;
+        }
+        .week-add-form-actions {
+            display: flex;
+            gap: 6px;
+        }
+        .btn-add-confirm {
+            background-color: rgba(59,130,246,0.15);
+            border: 1px solid rgba(59,130,246,0.35);
+            color: #60a5fa;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            transition: all 0.2s ease;
+        }
+        .btn-add-confirm:hover {
+            background-color: rgba(59,130,246,0.3);
+        }
+        .btn-add-cancel-item {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: var(--font-family);
+            transition: all 0.2s ease;
+        }
+        .btn-add-cancel-item:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Due-today badge for new structure */
+        .sch-badge.DEPLOY.due-today {
+            animation: due-badge-pulse 1.5s infinite ease-in-out;
+            box-shadow: 0 0 8px rgba(239, 68, 68, 0.8) !important;
+            background: rgba(239, 68, 68, 0.2) !important;
+            border-color: rgba(239, 68, 68, 0.5) !important;
+            color: #f87171 !important;
+        }
+    </style>
+    
+    <!-- Load JS Fallback Data first -->
+    <script src="./tasks.js" defer></script>
+    
+    <!-- Load Mermaid.js Library -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        if (typeof mermaid !== 'undefined') {
+            mermaid.initialize({
+                startOnLoad: false,
+                theme: 'dark',
+                securityLevel: 'loose'
+            });
+        }
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <!-- Header Section -->
+    <header>
+        <div class="header-title">
+            <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                <h1 id="main-portal-title">CCMS Project Schedule Tracking Portal</h1>
+                <select id="project-selector" style="background-color: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 6px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; outline: none; cursor: pointer; transition: var(--transition-smooth);">
+                    <option value="CCMS">CCMS</option>
+                    <option value="PCB">PCB</option>
+                </select>
+            </div>
+            <p id="header-subtitle">Interactive dashboard and timeline of support tasks, improvements, and releases for Year 2026</p>
+        </div>
+        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <div class="action-group">
+                <div id="data-mode" class="data-mode-badge" style="margin-right: 6px;">
+                    <i class="fa-solid fa-database"></i> Loading Data...
+                </div>
+                <button class="btn btn-primary" id="btn-add-task"><i class="fa-solid fa-plus"></i> Add Task</button>
+                <button class="btn btn-success" id="btn-export-json" title="Download updated tasks.json"><i class="fa-solid fa-download"></i> Export JSON</button>
+                <button class="btn" id="btn-line-notify" style="background-color: #06c755; color: white; border: none;" title="Send summary to LINE"><i class="fa-solid fa-bell"></i> Notify</button>
+                <button class="btn btn-secondary" id="btn-reset-cache" title="Reset to original tasks.json file"><i class="fa-solid fa-rotate-left"></i> Reset Cache</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- My Today Section -->
+    <div id="my-today-section" class="my-today-card" style="display: none;">
+        <div class="my-today-title">
+            <i class="fa-solid fa-clipboard-question"></i> My Today (Questions Needing Answers)
+        </div>
+        <ul id="my-today-list" class="my-today-list"></ul>
+    </div>
+
+    <!-- KPI Dashboard Row -->
+    <div class="kpi-row">
+        <div class="kpi-card">
+            <div class="kpi-icon blue"><i class="fa-solid fa-list-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-total">0</h3>
+                <p>Total Tasks</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-done">0</h3>
+                <p>Completed</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon yellow"><i class="fa-solid fa-spinner"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-progress">0</h3>
+                <p>In Progress / Active</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon purple"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-wait">0</h3>
+                <p>Waiting / Pending</p>
+            </div>
+        </div>
+        <div class="kpi-card" id="kpi-due-today-card">
+            <div class="kpi-icon orange"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-due-today">0</h3>
+                <p>Due Today</p>
+            </div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-icon red"><i class="fa-solid fa-ban"></i></div>
+            <div class="kpi-info">
+                <h3 id="stat-cancel">0</h3>
+                <p>Cancelled / Rejected</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="controls-bar">
+        <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="search-input" placeholder="Search tasks, descriptions... (use -term to exclude)">
+        </div>
+        
+        <div class="filter-group">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-status="all"><i class="fa-solid fa-globe"></i> All</button>
+                <button class="filter-btn" data-status="done"><i class="fa-solid fa-circle-check"></i> Done</button>
+                <button class="filter-btn" data-status="active"><i class="fa-solid fa-spinner"></i> Active</button>
+                <button class="filter-btn" data-status="wait"><i class="fa-solid fa-hourglass-half"></i> Wait</button>
+                <button class="filter-btn" data-status="cancelled"><i class="fa-solid fa-ban"></i> Cancelled/Rejected</button>
+            </div>
+            <button class="exclude-toggle-btn" id="btn-exclude-status" title="Exclude status instead of including" disabled>
+                <i class="fa-solid fa-circle-minus"></i> Exclude
+            </button>
+        </div>
+
+        <div class="filter-group">
+            <select class="category-select" id="category-filter">
+                <option value="all">Add Category Filter...</option>
+            </select>
+            <button class="exclude-toggle-btn" id="btn-exclude-category" title="Exclude categories instead of including" disabled>
+                <i class="fa-solid fa-circle-minus"></i> Exclude
+            </button>
+            <div class="chips-container" id="category-chips"></div>
+        </div>
+
+        <div class="filter-group">
+            <select class="category-select" id="year-filter" style="width: 120px; text-align-last: center;">
+                <option value="all">All Years</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Main Table Container -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th rowspan="2" class="col-year">Year</th>
+                    <th rowspan="2" class="col-project">PRJ/MAD/MPS Name & Description</th>
+                    <th rowspan="2" class="col-remark">Remark</th>
+                    <th rowspan="2" class="col-release">Release</th>
+                    <th rowspan="2" class="col-status">Status</th>
+                    <th rowspan="2" class="col-assignee">Assignee</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jan</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Feb</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Mar</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Apr</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">May</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jun</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Jul</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Aug</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Sep</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Oct</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Nov</th>
+                    <th colspan="4" style="text-align: center; border-bottom: 1px solid var(--border-color);">Dec</th>
+                </tr>
+                <tr>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                    <th class="col-week">W1</th><th class="col-week">W2</th><th class="col-week">W3</th><th class="col-week">W4</th>
+                </tr>
+            </thead>
+            <tbody id="table-body">
+                <!-- Data dynamically inserted here -->
+            </tbody>
+        </table>
+
+        <!-- Empty state placeholder -->
+        <div class="empty-state" id="empty-state">
+            <i class="fa-regular fa-folder-open"></i>
+            <h3>No Tasks Found</h3>
+            <p>Try adjusting your search query or filter options.</p>
+        </div>
+    </div>
+
+    <!-- Legend Section -->
+    <div class="legend-section">
+        <h4 class="legend-title"><i class="fa-solid fa-info-circle"></i> Timeline Legend — Schedule Item Types</h4>
+        <div class="legend-items">
+            <div class="legend-item">
+                <span class="sch-badge RA" style="font-size:10px; padding:3px 7px;">RA</span>
+                <span>Release Approval / PM</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge DEV" style="font-size:10px; padding:3px 7px;">DEV</span>
+                <span>Development Phase</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge SIT" style="font-size:10px; padding:3px 7px;">SIT</span>
+                <span>System Integration Test</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge UAT" style="font-size:10px; padding:3px 7px;">UAT</span>
+                <span>User Acceptance Test</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge TEST" style="font-size:10px; padding:3px 7px;">TEST</span>
+                <span>Testing Phase</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge SIGNOFF" style="font-size:10px; padding:3px 7px;">SIGNOFF</span>
+                <span>Sign-Off / Approval</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge CHANGE" style="font-size:10px; padding:3px 7px;">CHANGE</span>
+                <span>Change Request</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge DEPLOY" style="font-size:10px; padding:3px 7px;">DEPLOY: 15</span>
+                <span>Deploy (with target date)</span>
+            </div>
+            <div class="legend-item">
+                <span class="sch-badge CUSTOM" style="font-size:10px; padding:3px 7px;">Custom</span>
+                <span>Custom Free Text</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Details & Edit Modal -->
+<div class="modal-overlay" id="detail-modal">
+    <div class="modal-content" id="modal-wrapper">
+        <!-- Top Banner -->
+        <div class="modal-banner">
+            <span class="banner-title" id="modal-title-text">Task Details</span>
+            <button class="modal-close-btn" id="modal-close-btn" title="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        
+        <!-- Category Avatar Badge -->
+        <div class="modal-avatar" id="modal-task-avatar">T</div>
+        
+        <!-- Task Header Title & Badges -->
+        <div class="modal-header-info">
+            <h2 id="modal-task-title-header">Task Name Placeholder</h2>
+            <div class="subtitle" id="modal-task-subtitle-header">DEV Phase</div>
+            <div class="meta-badges">
+                <div id="modal-badge-year-wrapper"></div>
+                <div id="modal-badge-release-wrapper"></div>
+                <div id="modal-badge-status-wrapper"></div>
+                <div id="modal-badge-assignee-wrapper"></div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="modal-tabs">
+            <button class="modal-tab-btn active" data-tab="details" onclick="switchModalTab('details')">
+                <i class="fa-solid fa-file-invoice"></i> ข้อมูลงาน (Task Details)
+            </button>
+            <button class="modal-tab-btn" data-tab="schedule" onclick="switchModalTab('schedule')">
+                <i class="fa-solid fa-calendar-days"></i> แผนงาน (Schedule)
+            </button>
+            <button class="modal-tab-btn" data-tab="diagram" onclick="switchModalTab('diagram')">
+                <i class="fa-solid fa-diagram-project"></i> Diagram (ไดอะแกรม)
+            </button>
+        </div>
+
+        <!-- Scrollable Body Content -->
+        <div class="modal-body">
+            
+            <!-- TAB 1: Task Details -->
+            <div class="modal-tab-pane active" id="modal-tab-details">
+                
+                <!-- Card 1: Main Scope -->
+                <div class="modal-card">
+                    <div class="modal-card-title"><i class="fa-solid fa-paste"></i> Task Name & Scope Details</div>
+                    <div class="modal-field" style="margin-bottom:0;">
+                        <div class="view-only modal-value" id="modal-task-scope" style="line-height: 1.6; max-height: 250px; overflow-y: auto;"></div>
+                        <textarea class="edit-only modal-textarea" id="form-prj" placeholder="Enter task name, ID, and detailed scope descriptions..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Card 2: Remarks -->
+                <div class="modal-card" id="modal-field-remark">
+                    <div class="modal-card-title"><i class="fa-solid fa-comment-dots"></i> Remarks</div>
+                    <div class="modal-field" style="margin-bottom:0;">
+                        <div class="view-only modal-value" id="modal-task-remark"></div>
+                        <textarea class="edit-only modal-textarea" id="form-remark" placeholder="Enter remarks..."></textarea>
+                    </div>
+                </div>
+
+                <!-- Card 3: Metadata Settings -->
+                <div class="modal-card">
+                    <div class="modal-card-title"><i class="fa-solid fa-gears"></i> Meta Configurations</div>
+                    <div class="modal-grid-2">
+                        <div class="modal-field">
+                            <div class="modal-label">Category</div>
+                            <div class="view-only modal-value" id="modal-task-category" style="font-weight: 600; color: #60a5fa;"></div>
+                            <div class="edit-only">
+                                <select class="modal-select" id="form-category-select">
+                                    <!-- Populated dynamically -->
+                                </select>
+                                <input type="text" class="modal-input" id="form-category-custom" placeholder="Or enter new category..." style="margin-top: 8px;">
+                            </div>
+                        </div>
+                        <div class="modal-field">
+                            <div class="modal-label">Year</div>
+                            <div class="view-only modal-value" id="modal-task-year"></div>
+                            <input type="text" class="edit-only modal-input" id="form-year" placeholder="e.g. 2026">
+                        </div>
+                    </div>
+
+                    <div class="modal-grid-3" style="margin-top: 16px;">
+                        <div class="modal-field">
+                            <div class="modal-label">Release Version / Target</div>
+                            <div class="view-only modal-value-flex" id="modal-task-release"></div>
+                            <input type="text" class="edit-only modal-input" id="form-release" placeholder="e.g. 772-RL-20260210">
+                        </div>
+                        <div class="modal-field">
+                            <div class="modal-label">Status</div>
+                            <div class="view-only modal-value-flex" id="modal-task-status"></div>
+                            <select class="edit-only modal-select" id="form-status">
+                                <option value="">(None)</option>
+                                <option value="Done">Done</option>
+                                <option value="Dev">Dev</option>
+                                <option value="Test">Test</option>
+                                <option value="RA">RA</option>
+                                <option value="UAT-SignOff">UAT-SignOff</option>
+                                <option value="Reject">Reject</option>
+                                <option value="Cancel">Cancel</option>
+                                <option value="Wait">Wait</option>
+                            </select>
+                        </div>
+                        <div class="modal-field">
+                            <div class="modal-label">Assignee</div>
+                            <div class="view-only modal-value-flex" id="modal-task-assignee"></div>
+                            <input type="text" class="edit-only modal-input" id="form-assignee" placeholder="e.g. John Doe">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- TAB 2: Weekly Schedule Allocation -->
+            <div class="modal-tab-pane" id="modal-tab-schedule" style="display: none;">
+                <div class="modal-card">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <div class="modal-card-title" style="margin-bottom: 0;"><i class="fa-solid fa-calendar-days"></i> Weekly Schedule Allocation</div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span style="font-size: 13px; color: var(--text-secondary); font-weight: 500;">Select Year:</span>
+                            <select id="modal-schedule-year-select" style="background-color: var(--bg-tertiary); border: 1px solid var(--border-color); color: var(--text-primary); padding: 4px 10px; border-radius: 6px; font-size: 13px; outline: none; cursor: pointer;">
+                                <option value="2026">2026</option>
+                                <option value="2027">2027</option>
+                                <option value="2028">2028</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="modal-timeline-grid" id="modal-task-timeline">
+                        <!-- Dynamic weeks rendering (View/Edit) -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: Mermaid Diagram -->
+            <div class="modal-tab-pane" id="modal-tab-diagram" style="display: none;">
+                <div class="modal-card">
+                    <div class="modal-card-title"><i class="fa-solid fa-diagram-project"></i> Task Diagram (Mermaid)</div>
+                    
+                    <!-- View Mode Container -->
+                    <div class="view-only" id="modal-mermaid-view-container" style="width: 100%;">
+                        <!-- SVG will be rendered here dynamically -->
+                    </div>
+                    
+                    <!-- Edit Mode Container -->
+                    <div class="edit-only" style="display: flex; flex-direction: column; gap: 15px;">
+                        <div class="modal-label">Mermaid Code</div>
+                        <textarea class="modal-textarea" id="form-mermaid" style="font-family: monospace; height: 180px; font-size: 13px;" placeholder="e.g.&#10;graph TD&#10;  A[Start] --> B(Process)&#10;  B --> C{Decision}&#10;  C -- Yes --> D[Result 1]&#10;  C -- No --> E[Result 2]"></textarea>
+                        
+                        <button class="btn btn-secondary" type="button" id="btn-preview-mermaid" style="align-self: flex-start; display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-play"></i> Render Preview (แสดงตัวอย่าง)
+                        </button>
+                        
+                        <div class="modal-label" style="margin-top: 10px;">Preview</div>
+                        <div id="modal-mermaid-preview-container" style="width: 100%;">
+                            <!-- Preview SVG rendered here dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Sticky Unified Footer Action Bar -->
+        <div class="modal-footer">
+            <!-- View Mode Footer -->
+            <button class="btn btn-danger view-only" id="modal-delete-btn-view" onclick="deleteTask()"><i class="fa-solid fa-trash-can"></i> Delete</button>
+            <div class="view-only" style="display: flex; gap: 10px; margin-left: auto;">
+                <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+                <button class="btn btn-primary" id="modal-edit-btn"><i class="fa-solid fa-pen-to-square"></i> Edit Task</button>
+            </div>
+
+            <!-- Edit Mode Footer -->
+            <button class="btn btn-danger edit-only" id="form-delete-btn"><i class="fa-solid fa-trash-can"></i> Delete Task</button>
+            <div class="edit-only" style="display: flex; gap: 10px; margin-left: auto;">
+                <button class="btn btn-secondary" id="form-cancel-btn"><i class="fa-solid fa-xmark"></i> Cancel</button>
+                <button class="btn btn-success" id="form-save-btn" style="background-color:#10b981; color:white;"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    window.switchModalTab = function(tabName) {
+        const tabBtns = document.querySelectorAll('.modal-tab-btn');
+        const tabPanes = document.querySelectorAll('.modal-tab-pane');
+        
+        tabBtns.forEach(btn => {
+            if (btn.getAttribute('data-tab') === tabName) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
+        tabPanes.forEach(pane => {
+            if (pane.id === `modal-tab-${tabName}`) {
+                pane.style.display = 'block';
+                pane.classList.add('active');
+            } else {
+                pane.style.display = 'none';
+                pane.classList.remove('active');
+            }
+        });
+    };
+
+    let tasks = [];
+    let currentTaskIndex = null; // null represents adding a new task, number is index in tasks array
+    let modalSelectedYear = "2026";
+    let editingSchedule = {};
+    
+    // Elements
+    const tableBody = document.getElementById('table-body');
+    const searchInput = document.getElementById('search-input');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const categoryFilter = document.getElementById('category-filter');
+    const yearFilter = document.getElementById('year-filter');
+    const emptyState = document.getElementById('empty-state');
+    const dataModeBadge = document.getElementById('data-mode');
+    
+    // Header actions
+    const btnAddTask = document.getElementById('btn-add-task');
+    const btnExportJson = document.getElementById('btn-export-json');
+    const btnLineNotify = document.getElementById('btn-line-notify');
+    const btnResetCache = document.getElementById('btn-reset-cache');
+    
+    // KPI elements
+    const statTotal = document.getElementById('stat-total');
+    const statDone = document.getElementById('stat-done');
+    const statProgress = document.getElementById('stat-progress');
+    const statWait = document.getElementById('stat-wait');
+    const statCancel = document.getElementById('stat-cancel');
+    const statDueToday = document.getElementById('stat-due-today');
+    
+    // Modal & Wrapper
+    const detailModal = document.getElementById('detail-modal');
+    const modalWrapper = document.getElementById('modal-wrapper');
+    const modalCloseBtn = document.getElementById('modal-close-btn');
+    const modalEditBtn = document.getElementById('modal-edit-btn');
+    const modalTitleText = document.getElementById('modal-title-text');
+    const modalTaskAvatar = document.getElementById('modal-task-avatar');
+    const modalTaskTitleHeader = document.getElementById('modal-task-title-header');
+    const modalTaskSubtitleHeader = document.getElementById('modal-task-subtitle-header');
+    const modalBadgeYearWrapper = document.getElementById('modal-badge-year-wrapper');
+    const modalBadgeReleaseWrapper = document.getElementById('modal-badge-release-wrapper');
+    const modalBadgeStatusWrapper = document.getElementById('modal-badge-status-wrapper');
+    const modalBadgeAssigneeWrapper = document.getElementById('modal-badge-assignee-wrapper');
+    
+    // Modal Form Elements
+    const modalTaskCategory = document.getElementById('modal-task-category');
+    const modalTaskYear = document.getElementById('modal-task-year');
+    const modalTaskScope = document.getElementById('modal-task-scope');
+    const modalTaskRemark = document.getElementById('modal-task-remark');
+    const modalFieldRemark = document.getElementById('modal-field-remark');
+    const modalTaskRelease = document.getElementById('modal-task-release');
+    const modalTaskStatus = document.getElementById('modal-task-status');
+    const modalTaskAssignee = document.getElementById('modal-task-assignee');
+    const modalTaskTimeline = document.getElementById('modal-task-timeline');
+    const modalScheduleYearSelect = document.getElementById('modal-schedule-year-select');
+    
+    // Edit Input Elements
+    const formCategorySelect = document.getElementById('form-category-select');
+    const formCategoryCustom = document.getElementById('form-category-custom');
+    const formYear = document.getElementById('form-year');
+    const formPrj = document.getElementById('form-prj');
+    const formRemark = document.getElementById('form-remark');
+    const formRelease = document.getElementById('form-release');
+    const formStatus = document.getElementById('form-status');
+    const formAssignee = document.getElementById('form-assignee');
+    const formMermaid = document.getElementById('form-mermaid');
+    const btnPreviewMermaid = document.getElementById('btn-preview-mermaid');
+    const modalMermaidViewContainer = document.getElementById('modal-mermaid-view-container');
+    const modalMermaidPreviewContainer = document.getElementById('modal-mermaid-preview-container');
+    
+    // Form buttons
+    const formDeleteBtn = document.getElementById('form-delete-btn');
+    const formCancelBtn = document.getElementById('form-cancel-btn');
+    const formSaveBtn = document.getElementById('form-save-btn');
+
+    // Months and Weeks configuration (All 12 months, 4 weeks per month)
+    const timelineHeaders = [
+        { month: 'Jan', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Feb', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-28'] },
+        { month: 'Mar', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Apr', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'May', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Jun', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Jul', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Aug', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Sep', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Oct', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] },
+        { month: 'Nov', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-30'] },
+        { month: 'Dec', weeks: ['W1', 'W2', 'W3', 'W4'], ranges: ['1-7', '8-14', '15-21', '22-31'] }
+    ];
+
+    // Predefined schedule item types
+    const SCHEDULE_ITEM_TYPES = ['RA', 'DEV', 'SIT', 'UAT', 'TEST', 'SIGNOFF', 'CHANGE', 'DEPLOY', 'CUSTOM'];
+
+    // Helper: normalize a single week cell value to array of items
+    // Supports legacy string values and new array-of-objects format
+    function normalizeWeekCell(val) {
+        if (!val) return [];
+        // Already an array of objects
+        if (Array.isArray(val)) {
+            return val.filter(item => item && (item.type || item.detail));
+        }
+        // Legacy string → convert to item object
+        const s = String(val).trim();
+        if (!s) return [];
+        const lower = s.toLowerCase();
+        if (lower === 'dev') return [{ type: 'DEV', detail: '' }];
+        if (lower === 'sit') return [{ type: 'SIT', detail: '' }];
+        if (lower === 'ra') return [{ type: 'RA', detail: '' }];
+        if (lower === 'uat' || lower === 'uat-signoff') return [{ type: 'UAT', detail: '' }];
+        if (lower === 'test') return [{ type: 'TEST', detail: '' }];
+        if (lower === 'signoff') return [{ type: 'SIGNOFF', detail: '' }];
+        if (lower === 'change') return [{ type: 'CHANGE', detail: '' }];
+        if (lower === 'deploy') return [{ type: 'DEPLOY', detail: '' }];
+        if (!isNaN(s)) return [{ type: 'DEPLOY', detail: s }]; // numeric = deploy target date
+        // Anything else: treat as custom
+        return [{ type: 'CUSTOM', detail: s }];
+    }
+
+    // Helper: get display label for item
+    function getItemLabel(item) {
+        if (item.type === 'CUSTOM') return item.detail || 'Custom';
+        return item.detail ? `${item.type}: ${item.detail}` : item.type;
+    }
+
+    // Helper: get effective CSS class key for item type
+    function getItemClass(item) {
+        return SCHEDULE_ITEM_TYPES.includes(item.type) ? item.type : 'CUSTOM';
+    }
+
+    // Helper to migrate legacy 16-week schedules (Jun-Sep) to the new 48-week schedule (Jan-Dec)
+    // Also normalizes all cell values to arrays of items
+    function migrateTasksSchedule(tasksList) {
+        if (!tasksList) return;
+        tasksList.forEach(t => {
+            if (!t.schedule) {
+                t.schedule = {};
+                const yr = t.year || "2026";
+                t.schedule[yr] = Array.from({length:48}, () => []);
+            } else if (Array.isArray(t.schedule)) {
+                const oldSchedule = t.schedule;
+                t.schedule = {};
+                
+                let cleanSchedule = oldSchedule;
+                if (oldSchedule.length === 16) {
+                    cleanSchedule = Array(48).fill("");
+                    for (let i = 0; i < 16; i++) {
+                        cleanSchedule[20 + i] = oldSchedule[i];
+                    }
+                } else if (oldSchedule.length < 48) {
+                    cleanSchedule = [...oldSchedule];
+                    while (cleanSchedule.length < 48) {
+                        cleanSchedule.push("");
+                    }
+                }
+                const yr = t.year || "2026";
+                t.schedule[yr] = cleanSchedule;
+            }
+            
+            const currentYearStr = String(new Date().getFullYear());
+            const nextYearStr = String(new Date().getFullYear() + 1);
+            const taskYearStr = String(t.year || currentYearStr);
+            
+            if (!t.schedule[taskYearStr]) t.schedule[taskYearStr] = Array.from({length:48}, () => []);
+            if (!t.schedule[currentYearStr]) t.schedule[currentYearStr] = Array.from({length:48}, () => []);
+            if (!t.schedule[nextYearStr]) t.schedule[nextYearStr] = Array.from({length:48}, () => []);
+
+            // Normalize all cell values in all years to arrays of items
+            Object.keys(t.schedule).forEach(yr => {
+                if (Array.isArray(t.schedule[yr])) {
+                    t.schedule[yr] = t.schedule[yr].map(cell => normalizeWeekCell(cell));
+                }
+            });
+        });
+    }
+
+    // Filter status values
+    let activeStatusFilters = ['done', 'cancelled'];
+    let activeCategoryFilters = [];
+    let searchQuery = '';
+    let excludeStatus = true;
+    let excludeCategory = false;
+
+    // Fetch and Load Tasks Data
+    async function loadTasks() {
+        const project = localStorage.getItem('ccms_project') || 'CCMS';
+        const isHosted = window.location.protocol.startsWith('http');
+        
+        // Update the project selector dropdown value if it exists
+        const projectSelector = document.getElementById('project-selector');
+        if (projectSelector) {
+            projectSelector.value = project;
+        }
+        updateUIForProject(project);
+
+        if (isHosted) {
+            // 1. Try to fetch standard tasks.json (source of truth for hosted/server)
+            try {
+                // For local server, separate projects load different files
+                const endpoint = project === 'PCB' ? './pcb_tasks.json' : './tasks.json';
+                const response = await fetch(endpoint);
+                if (response.ok) {
+                    tasks = await response.json();
+                    migrateTasksSchedule(tasks);
+                    localStorage.setItem(project + '_tasks', JSON.stringify(tasks)); // sync cache
+                    dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> ' + (project === 'PCB' ? 'pcb_tasks.json' : 'tasks.json') + ' (Server Mode)';
+                    dataModeBadge.style.color = '#34d399';
+                    dataModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                    dataModeBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                    init();
+                    return;
+                }
+            } catch (error) {
+                console.warn('Could not fetch tasks.json from server. Trying localStorage...', error);
+            }
+        }
+        
+        // 2. Try to load from LocalStorage (for offline file:// or fallback)
+        const localTasks = localStorage.getItem(project + '_tasks');
+        if (localTasks) {
+            tasks = JSON.parse(localTasks);
+            migrateTasksSchedule(tasks);
+            
+            // One-off migration check for Y26M04_Pentest2026 schedule error
+            const pentestTask = tasks.find(t => t.prj && t.prj.startsWith('Y26M04_Pentest2026'));
+            if (pentestTask && pentestTask.schedule) {
+                const yr = pentestTask.year || "2026";
+                if (pentestTask.schedule[yr] && pentestTask.schedule[yr][2] === '22' && pentestTask.schedule[yr][3] === '') {
+                    pentestTask.schedule[yr][2] = '';
+                    pentestTask.schedule[yr][3] = '22';
+                    localStorage.setItem(project + '_tasks', JSON.stringify(tasks));
+                    console.log('[Migration] Migrated Y26M04_Pentest2026 target 22 from Jun W3 to Jun W4 in localStorage.');
+                }
+            }
+            
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> localStorage (Local Edits)';
+            dataModeBadge.style.color = '#38bdf8';
+            dataModeBadge.style.borderColor = 'rgba(56, 189, 248, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(56, 189, 248, 0.1)';
+            init();
+            return;
+        }
+ 
+        // 3. Fallback to tasks.js (initial load for offline file://)
+        if (typeof window.tasksFallback !== 'undefined') {
+            tasks = project === 'PCB' ? [] : window.tasksFallback;
+            migrateTasksSchedule(tasks);
+            localStorage.setItem(project + '_tasks', JSON.stringify(tasks));
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-file-code"></i> tasks.js (Offline Mode)';
+            dataModeBadge.style.color = '#60a5fa';
+            dataModeBadge.style.borderColor = 'rgba(96, 165, 250, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(96, 165, 250, 0.1)';
+            init();
+        } else {
+            dataModeBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Load Failed';
+            dataModeBadge.style.color = '#f87171';
+            dataModeBadge.style.borderColor = 'rgba(248, 113, 113, 0.2)';
+            dataModeBadge.style.backgroundColor = 'rgba(248, 113, 113, 0.1)';
+            alert('Error: Could not load task data from tasks.json or tasks.js!');
+        }
+    }
+
+    // Save current tasks to LocalStorage and attempt to auto-save to disk
+    async function saveData() {
+        const project = localStorage.getItem('ccms_project') || 'CCMS';
+        // Always save to LocalStorage first
+        localStorage.setItem(project + '_tasks', JSON.stringify(tasks));
+        
+        // Try to save to server disk via API
+        try {
+            const response = await fetch('/api/save?project=' + project, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(tasks)
+            });
+            if (response.ok) {
+                console.log('Successfully auto-saved to disk.');
+                dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> Auto-saved to ' + (project === 'PCB' ? 'pcb_tasks.json' : 'tasks.json');
+                dataModeBadge.style.color = '#34d399';
+                dataModeBadge.style.borderColor = 'rgba(16, 185, 129, 0.2)';
+                dataModeBadge.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+                return true;
+            }
+        } catch (error) {
+            console.warn('Could not auto-save to disk.', error);
+        }
+        
+        // If save to disk fails or we are offline:
+        dataModeBadge.innerHTML = '<i class="fa-solid fa-server"></i> Saved to browser cache only';
+        dataModeBadge.style.color = '#ff9800';
+        dataModeBadge.style.borderColor = 'rgba(255, 152, 0, 0.2)';
+        dataModeBadge.style.backgroundColor = 'rgba(255, 152, 0, 0.1)';
+        return false;
+    }
+
+    // Save active filter state to localStorage
+    function saveFilters() {
+        const project = localStorage.getItem('ccms_project') || 'CCMS';
+        const filterState = {
+            searchQuery,
+            activeStatusFilters,
+            activeCategoryFilters,
+            excludeStatus,
+            excludeCategory,
+            selectedYear: yearFilter ? yearFilter.value : 'all'
+        };
+        localStorage.setItem(project + '_filters', JSON.stringify(filterState));
+    }
+
+    // Load active filter state from localStorage
+    function loadFilters() {
+        const project = localStorage.getItem('ccms_project') || 'CCMS';
+        try {
+            const saved = localStorage.getItem(project + '_filters');
+            let selectedYear = 'all';
+            if (saved) {
+                const state = JSON.parse(saved);
+                searchQuery = state.searchQuery || '';
+                activeStatusFilters = state.activeStatusFilters || [];
+                activeCategoryFilters = state.activeCategoryFilters || [];
+                excludeStatus = !!state.excludeStatus;
+                excludeCategory = !!state.excludeCategory;
+                selectedYear = state.selectedYear || 'all';
+            }
+            
+            searchInput.value = searchQuery;
+            
+            if (yearFilter) {
+                if (Array.from(yearFilter.options).some(opt => opt.value === selectedYear)) {
+                    yearFilter.value = selectedYear;
+                } else {
+                    yearFilter.value = 'all';
+                }
+            }
+            
+            const btnExcludeStatus = document.getElementById('btn-exclude-status');
+            const btnExcludeCategory = document.getElementById('btn-exclude-category');
+            
+            if (btnExcludeStatus) {
+                btnExcludeStatus.classList.toggle('active', excludeStatus);
+                btnExcludeStatus.disabled = activeStatusFilters.length === 0;
+            }
+            if (btnExcludeCategory) {
+                btnExcludeCategory.classList.toggle('active', excludeCategory);
+                btnExcludeCategory.disabled = activeCategoryFilters.length === 0;
+            }
+            
+            filterBtns.forEach(btn => {
+                const status = btn.dataset.status;
+                if (status === 'all') {
+                    if (activeStatusFilters.length === 0) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                } else {
+                    if (activeStatusFilters.includes(status)) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            });
+            
+            renderCategoryChips();
+        } catch (error) {
+            console.error('Failed to load filters from localStorage:', error);
+        }
+    }
+
+    // Init UI Elements and Events
+    function init() {
+        populateCategories();
+        populateYears();
+        loadFilters();
+        updateSubtitle();
+        highlightCurrentWeekHeader();
+        calculateKPIs();
+        renderTable();
+        
+        // Setup Filter triggers
+        searchInput.addEventListener('input', (e) => {
+            searchQuery = e.target.value.toLowerCase();
+            saveFilters();
+            renderTable();
+        });
+        
+        const btnExcludeStatus = document.getElementById('btn-exclude-status');
+        const btnExcludeCategory = document.getElementById('btn-exclude-category');
+
+        filterBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const status = btn.dataset.status;
+                if (status === 'all') {
+                    activeStatusFilters = [];
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    excludeStatus = false;
+                    btnExcludeStatus.classList.remove('active');
+                    btnExcludeStatus.disabled = true;
+                } else {
+                    if (activeStatusFilters.includes(status)) {
+                        activeStatusFilters = activeStatusFilters.filter(s => s !== status);
+                        btn.classList.remove('active');
+                    } else {
+                        activeStatusFilters.push(status);
+                        btn.classList.add('active');
+                    }
+                    
+                    // Remove active from 'All'
+                    const allBtn = Array.from(filterBtns).find(b => b.dataset.status === 'all');
+                    if (allBtn) allBtn.classList.remove('active');
+                    
+                    // If no filters selected, default back to 'All'
+                    if (activeStatusFilters.length === 0) {
+                        if (allBtn) allBtn.classList.add('active');
+                        excludeStatus = false;
+                        btnExcludeStatus.classList.remove('active');
+                        btnExcludeStatus.disabled = true;
+                    } else {
+                        btnExcludeStatus.disabled = false;
+                    }
+                }
+                
+                saveFilters();
+                renderTable();
+            });
+        });
+        
+        categoryFilter.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val && val !== 'all' && val !== '_new_') {
+                if (!activeCategoryFilters.includes(val)) {
+                    activeCategoryFilters.push(val);
+                }
+                categoryFilter.value = 'all';
+                
+                btnExcludeCategory.disabled = false;
+                
+                saveFilters();
+                renderCategoryChips();
+                renderTable();
+            }
+        });
+
+        if (yearFilter) {
+            yearFilter.addEventListener('change', () => {
+                saveFilters();
+                updateSubtitle();
+                calculateKPIs();
+                highlightCurrentWeekHeader();
+                renderTable();
+            });
+        }
+
+        btnExcludeStatus.addEventListener('click', () => {
+            excludeStatus = !excludeStatus;
+            btnExcludeStatus.classList.toggle('active', excludeStatus);
+            saveFilters();
+            renderTable();
+        });
+
+        btnExcludeCategory.addEventListener('click', () => {
+            excludeCategory = !excludeCategory;
+            btnExcludeCategory.classList.toggle('active', excludeCategory);
+            saveFilters();
+            renderTable();
+        });
+        
+        // Setup Modal Control Triggers
+        modalCloseBtn.addEventListener('click', closeModal);
+        modalEditBtn.addEventListener('click', () => enterEditMode());
+        formCancelBtn.addEventListener('click', () => {
+            if (currentTaskIndex === null) {
+                closeModal();
+            } else {
+                exitEditMode();
+            }
+        });
+        
+        formSaveBtn.addEventListener('click', saveChanges);
+        formDeleteBtn.addEventListener('click', deleteTask);
+        
+        if (btnPreviewMermaid) {
+            btnPreviewMermaid.addEventListener('click', () => {
+                const code = formMermaid.value;
+                renderMermaidDiagram(code, 'modal-mermaid-preview-container');
+            });
+        }
+        
+        if (modalScheduleYearSelect) {
+            modalScheduleYearSelect.addEventListener('change', (e) => {
+                const newYear = e.target.value;
+                const isEditing = modalWrapper.classList.contains('mode-editing');
+                if (isEditing) {
+                    bufferCurrentScheduleInputs();
+                }
+                modalSelectedYear = newYear;
+                if (!editingSchedule[modalSelectedYear]) {
+                    editingSchedule[modalSelectedYear] = Array.from({length:48}, () => []);
+                }
+                renderModalTimeline(isEditing);
+            });
+        }
+        
+        // Add Task Action
+        btnAddTask.addEventListener('click', () => {
+            currentTaskIndex = null;
+            openModalForAdd();
+        });
+        
+        // Export Action
+        btnExportJson.addEventListener('click', exportTasksJSON);
+        
+        // LINE Notification Action
+        if (btnLineNotify) {
+            btnLineNotify.addEventListener('click', sendLineSummary);
+        }
+        
+        // Reset Cache Action
+        btnResetCache.addEventListener('click', () => {
+            const project = localStorage.getItem('ccms_project') || 'CCMS';
+            if (confirm('Are you sure you want to discard your edits and reload the original tasks.json schedule?')) {
+                localStorage.removeItem(project + '_tasks');
+                localStorage.removeItem(project + '_filters');
+                window.location.reload();
+            }
+        });
+        
+        detailModal.addEventListener('click', (e) => {
+            if (e.target === detailModal && !modalWrapper.classList.contains('mode-editing')) {
+                closeModal();
+            }
+        });
+        
+        // Escape key to close modal
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modalWrapper.classList.contains('mode-editing')) {
+                closeModal();
+            }
+        });
+    }
+
+    // Render Category Chip tags in UI
+    function renderCategoryChips() {
+        const chipsContainer = document.getElementById('category-chips');
+        const btnExcludeCategory = document.getElementById('btn-exclude-category');
+        if (!chipsContainer) return;
+        
+        chipsContainer.innerHTML = '';
+        activeCategoryFilters.forEach(cat => {
+            const chip = document.createElement('span');
+            chip.className = 'category-chip';
+            chip.innerHTML = `${cat} <i class="fa-solid fa-xmark remove-chip" data-category="${cat}"></i>`;
+            chipsContainer.appendChild(chip);
+        });
+        
+        // Add remove handlers
+        chipsContainer.querySelectorAll('.remove-chip').forEach(icon => {
+            icon.addEventListener('click', (e) => {
+                const catToRemove = icon.dataset.category;
+                activeCategoryFilters = activeCategoryFilters.filter(c => c !== catToRemove);
+                
+                if (activeCategoryFilters.length === 0) {
+                    excludeCategory = false;
+                    if (btnExcludeCategory) {
+                        btnExcludeCategory.classList.remove('active');
+                        btnExcludeCategory.disabled = true;
+                    }
+                }
+                
+                saveFilters();
+                renderCategoryChips();
+                renderTable();
+            });
+        });
+    }
+
+    // Calculate current week index (0 to 47) for all 12 months
+    function getCurrentWeekIndex() {
+        const now = new Date();
+        const month = now.getMonth(); // 0 = Jan, 11 = Dec
+        const date = now.getDate();
+        
+        let weekIdx = 0;
+        if (date >= 1 && date <= 7) weekIdx = 0;
+        else if (date >= 8 && date <= 14) weekIdx = 1;
+        else if (date >= 15 && date <= 21) weekIdx = 2;
+        else weekIdx = 3;
+        
+        return (month * 4) + weekIdx;
+    }
+
+    // Highlight the week header in thead for current date
+    function highlightCurrentWeekHeader() {
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        const currentSystemYear = new Date().getFullYear();
+        const currentWeekIndex = getCurrentWeekIndex();
+        
+        const weekHeaders = document.querySelectorAll('thead tr:nth-child(2) th');
+        weekHeaders.forEach((th, idx) => {
+            th.classList.remove('current-week-col', 'past-week-col');
+            
+            let isCurrent = false;
+            let isPast = false;
+            
+            if (selectedYear === 'all' || parseInt(selectedYear) === currentSystemYear) {
+                isCurrent = (idx === currentWeekIndex);
+                isPast = (idx < currentWeekIndex);
+            } else if (parseInt(selectedYear) < currentSystemYear) {
+                isPast = true;
+            } // If selectedYear > currentSystemYear, it remains false (future)
+            
+            if (isCurrent) {
+                th.classList.add('current-week-col');
+            } else if (isPast) {
+                th.classList.add('past-week-col');
+            }
+        });
+    }
+
+    // Populate Category Dropdowns
+    function populateCategories() {
+        // Clear filters
+        categoryFilter.innerHTML = '<option value="all">Add Category Filter...</option>';
+        formCategorySelect.innerHTML = '';
+        
+        const categories = [...new Set(tasks.map(t => t.category))].filter(Boolean);
+        
+        // Clean up active category filters if category was deleted
+        activeCategoryFilters = activeCategoryFilters.filter(cat => categories.includes(cat));
+        renderCategoryChips();
+        
+        // Filter dropdown
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categoryFilter.appendChild(option);
+        });
+        
+        // Form select dropdown
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            formCategorySelect.appendChild(option);
+        });
+        
+        // Add option to select custom category
+        const customOption = document.createElement('option');
+        customOption.value = "_new_";
+        customOption.textContent = "+ Create New Category...";
+        formCategorySelect.appendChild(customOption);
+        
+        // Toggle input display depending on selection
+        formCategorySelect.onchange = () => {
+            if (formCategorySelect.value === "_new_") {
+                formCategoryCustom.style.display = 'block';
+                formCategoryCustom.focus();
+            } else {
+                formCategoryCustom.style.display = 'none';
+            }
+        };
+    }
+
+    // Populate Year Dropdown dynamically
+    function populateYears() {
+        if (!yearFilter) return;
+        const currentSelection = yearFilter.value || 'all';
+        
+        const years = new Set();
+        tasks.forEach(t => {
+            if (t.year) {
+                const yr = t.year.trim();
+                if (yr) years.add(yr);
+            }
+        });
+        
+        const currentSystemYear = new Date().getFullYear();
+        years.add(String(currentSystemYear));
+        years.add(String(currentSystemYear + 1));
+        
+        const sortedYears = Array.from(years).sort((a, b) => b.localeCompare(a));
+        
+        yearFilter.innerHTML = '<option value="all">All Years</option>';
+        sortedYears.forEach(yr => {
+            const opt = document.createElement('option');
+            opt.value = yr;
+            opt.textContent = `Year ${yr}`;
+            yearFilter.appendChild(opt);
+        });
+        
+        if (Array.from(yearFilter.options).some(opt => opt.value === currentSelection)) {
+            yearFilter.value = currentSelection;
+        } else {
+            yearFilter.value = 'all';
+        }
+    }
+
+    // Update Header subtitle dynamically
+    function updateSubtitle() {
+        const subtitle = document.getElementById('header-subtitle');
+        if (!subtitle) return;
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        
+        if (selectedYear === 'all') {
+            subtitle.textContent = "Interactive dashboard and timeline of support tasks, improvements, and releases for All Years";
+        } else {
+            subtitle.textContent = `Interactive dashboard and timeline of support tasks, improvements, and releases for Year ${selectedYear}`;
+        }
+    }
+
+    // Get visible timeline years based on filter
+    function getTimelineYears() {
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        if (selectedYear !== 'all') {
+            return [selectedYear];
+        }
+        const years = new Set();
+        tasks.forEach(t => {
+            if (t.year) {
+                const yr = t.year.trim();
+                if (yr) years.add(yr);
+            }
+        });
+        const currentSystemYear = new Date().getFullYear();
+        years.add(String(currentSystemYear));
+        years.add(String(currentSystemYear + 1));
+        return Array.from(years).sort((a, b) => a.localeCompare(b));
+    }
+
+    // Render the weekly schedule timeline grid inside the modal (view/edit mode)
+    function renderModalTimeline(isEditing) {
+        modalTaskTimeline.innerHTML = '';
+        let cellIdx = 0;
+        const currentSystemYear = new Date().getFullYear();
+        const currentWeekIdx = getCurrentWeekIndex();
+        
+        const yrStr = String(modalSelectedYear);
+        const yearSchedule = editingSchedule[yrStr] || Array.from({length:48}, () => []);
+        
+        timelineHeaders.forEach(monthObj => {
+            const monthDiv = document.createElement('div');
+            monthDiv.className = 'modal-timeline-month';
+            monthDiv.innerHTML = `<div class="modal-timeline-month-title">${monthObj.month}</div>`;
+            
+            const weeksContainer = document.createElement('div');
+            weeksContainer.className = 'modal-timeline-weeks';
+            
+            monthObj.weeks.forEach((wkName, idx) => {
+                const cellItems = normalizeWeekCell(yearSchedule[cellIdx]);
+                const hasItems = cellItems.length > 0;
+                const weekRow = document.createElement('div');
+                const dateRange = monthObj.ranges[idx];
+                const thisCellIdx = cellIdx; // capture for closure
+                
+                if (isEditing) {
+                    let isCurrent = false;
+                    let isPast = false;
+                    if (parseInt(modalSelectedYear) === currentSystemYear) {
+                        isCurrent = (thisCellIdx === currentWeekIdx);
+                        isPast = (thisCellIdx < currentWeekIdx);
+                    } else if (parseInt(modalSelectedYear) < currentSystemYear) {
+                        isPast = true;
+                    }
+                    
+                    weekRow.className = `week-edit-row${hasItems ? ' has-items' : ''}${isPast ? ' past-week' : ''}`;
+                    weekRow.dataset.cellIdx = thisCellIdx;
+                    
+                    // Header row
+                    const header = document.createElement('div');
+                    header.className = `week-edit-header${hasItems ? ' has-items-header' : ''}`;
+                    
+                    const lbl = document.createElement('span');
+                    lbl.className = 'week-edit-label';
+                    lbl.innerHTML = `${wkName} <small style="color:var(--text-secondary);font-size:10px;margin-left:4px;">(${dateRange})</small>`;
+                    
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'button';
+                    addBtn.className = 'btn-add-week-item';
+                    addBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Add';
+                    
+                    header.appendChild(lbl);
+                    header.appendChild(addBtn);
+                    weekRow.appendChild(header);
+                    
+                    // Chips area
+                    const chipsArea = document.createElement('div');
+                    chipsArea.className = 'week-item-chips';
+                    
+                    function refreshChips() {
+                        chipsArea.innerHTML = '';
+                        const items = normalizeWeekCell(editingSchedule[yrStr][thisCellIdx]);
+                        items.forEach((item, itemIdx) => {
+                            const chip = document.createElement('span');
+                            chip.className = `week-item-chip ${getItemClass(item)}`;
+                            const chipLabel = getItemLabel(item);
+                            chip.innerHTML = `${chipLabel} <span class="chip-remove" title="Remove"><i class="fa-solid fa-xmark"></i></span>`;
+                            chip.querySelector('.chip-remove').addEventListener('click', () => {
+                                const cur = normalizeWeekCell(editingSchedule[yrStr][thisCellIdx]);
+                                cur.splice(itemIdx, 1);
+                                editingSchedule[yrStr][thisCellIdx] = cur;
+                                refreshChips();
+                                weekRow.classList.toggle('has-items', cur.length > 0);
+                                header.classList.toggle('has-items-header', cur.length > 0);
+                            });
+                            chipsArea.appendChild(chip);
+                        });
+                    }
+                    refreshChips();
+                    weekRow.appendChild(chipsArea);
+                    
+                    // Inline add form
+                    const addForm = document.createElement('div');
+                    addForm.className = 'week-add-form';
+                    
+                    const formRow = document.createElement('div');
+                    formRow.className = 'week-add-form-row';
+                    
+                    const typeSelect = document.createElement('select');
+                    SCHEDULE_ITEM_TYPES.forEach(t => {
+                        const opt = document.createElement('option');
+                        opt.value = t;
+                        opt.textContent = t;
+                        typeSelect.appendChild(opt);
+                    });
+                    
+                    const detailInput = document.createElement('input');
+                    detailInput.type = 'text';
+                    detailInput.placeholder = 'Detail / Description (optional)';
+                    
+                    formRow.appendChild(typeSelect);
+                    formRow.appendChild(detailInput);
+                    
+                    const actionsRow = document.createElement('div');
+                    actionsRow.className = 'week-add-form-actions';
+                    
+                    const confirmBtn = document.createElement('button');
+                    confirmBtn.type = 'button';
+                    confirmBtn.className = 'btn-add-confirm';
+                    confirmBtn.innerHTML = '<i class="fa-solid fa-check"></i> Add';
+                    
+                    const cancelItemBtn = document.createElement('button');
+                    cancelItemBtn.type = 'button';
+                    cancelItemBtn.className = 'btn-add-cancel-item';
+                    cancelItemBtn.textContent = 'Cancel';
+                    
+                    actionsRow.appendChild(confirmBtn);
+                    actionsRow.appendChild(cancelItemBtn);
+                    addForm.appendChild(formRow);
+                    addForm.appendChild(actionsRow);
+                    weekRow.appendChild(addForm);
+                    
+                    // Toggle add form
+                    addBtn.addEventListener('click', () => {
+                        addForm.classList.toggle('open');
+                        if (addForm.classList.contains('open')) {
+                            detailInput.value = '';
+                            typeSelect.value = 'DEV';
+                            detailInput.focus();
+                        }
+                    });
+                    
+                    confirmBtn.addEventListener('click', () => {
+                        const type = typeSelect.value;
+                        const detail = detailInput.value.trim();
+                        if (!detail && type === 'CUSTOM') {
+                            detailInput.focus();
+                            detailInput.style.borderColor = '#ef4444';
+                            return;
+                        }
+                        detailInput.style.borderColor = '';
+                        const cur = normalizeWeekCell(editingSchedule[yrStr][thisCellIdx]);
+                        cur.push({ type, detail });
+                        editingSchedule[yrStr][thisCellIdx] = cur;
+                        refreshChips();
+                        addForm.classList.remove('open');
+                        weekRow.classList.add('has-items');
+                        header.classList.add('has-items-header');
+                    });
+                    
+                    detailInput.addEventListener('keydown', (e) => {
+                        if (e.key === 'Enter') confirmBtn.click();
+                        if (e.key === 'Escape') addForm.classList.remove('open');
+                    });
+                    
+                    cancelItemBtn.addEventListener('click', () => {
+                        addForm.classList.remove('open');
+                    });
+                    
+                } else {
+                    // VIEW MODE
+                    let rowClass = `modal-timeline-week-row ${hasItems ? 'active' : ''}`;
+                    let isCurrent = false;
+                    let isPast = false;
+                    
+                    if (parseInt(modalSelectedYear) === currentSystemYear) {
+                        isCurrent = (thisCellIdx === currentWeekIdx);
+                        isPast = (thisCellIdx < currentWeekIdx);
+                    } else if (parseInt(modalSelectedYear) < currentSystemYear) {
+                        isPast = true;
+                    }
+                    
+                    if (isCurrent) rowClass += ' current-week-row-modal';
+                    else if (isPast) rowClass += ' past-week-row-modal';
+                    
+                    let valHtml = '';
+                    if (hasItems) {
+                        const tagsHtml = cellItems.map(item => {
+                            const cls = getItemClass(item);
+                            const itemLbl = getItemLabel(item);
+                            let extra = '';
+                            if (cls === 'DEPLOY' && isCurrent) {
+                                const now = new Date();
+                                const day = parseInt(item.detail);
+                                if (!isNaN(day) && day === now.getDate()) {
+                                    extra = ' due-today-badge';
+                                    rowClass += ' due-today-row';
+                                }
+                            }
+                            return `<span class="modal-week-item-tag ${cls}${extra}" title="${itemLbl}">${itemLbl}</span>`;
+                        }).join('');
+                        valHtml = `<div class="modal-week-item-list">${tagsHtml}</div>`;
+                    } else {
+                        valHtml = `<span style="color:var(--border-color)">-</span>`;
+                    }
+                    
+                    weekRow.className = rowClass;
+                    weekRow.innerHTML = `
+                        <span>${wkName} <small style="color:var(--text-secondary); font-size:10px; margin-left:4px;">(${dateRange})</small></span>
+                        <span>${valHtml}</span>
+                    `;
+                }
+                weeksContainer.appendChild(weekRow);
+                cellIdx++;
+            });
+            
+            monthDiv.appendChild(weeksContainer);
+            modalTaskTimeline.appendChild(monthDiv);
+        });
+    }
+
+    // Render Mermaid diagram inside the specified container
+    async function renderMermaidDiagram(code, targetId) {
+        const container = document.getElementById(targetId);
+        if (!container) return;
+        
+        container.innerHTML = "";
+        if (!code || !code.trim()) {
+            container.innerHTML = `<div class="mermaid-placeholder" style="text-align: center; padding: 40px; color: var(--text-secondary); border: 1px dashed var(--border-color); border-radius: 8px;">
+                <i class="fa-solid fa-diagram-project" style="font-size: 32px; margin-bottom: 12px; display: block; color: var(--text-secondary);"></i>
+                ไม่มีไดอะแกรมสำหรับงานนี้ (No diagram defined)
+            </div>`;
+            return;
+        }
+        
+        if (typeof mermaid === 'undefined') {
+            container.innerHTML = `<div class="mermaid-error" style="color: #f87171; background-color: rgba(248, 113, 113, 0.05); border: 1px solid rgba(248, 113, 113, 0.2); padding: 15px; border-radius: 8px; font-size: 13px;">
+                <i class="fa-solid fa-triangle-exclamation" style="margin-right: 8px;"></i>
+                Mermaid library is not loaded.
+            </div>`;
+            return;
+        }
+        
+        try {
+            container.innerHTML = `<div class="mermaid-loading" style="text-align: center; padding: 20px; color: var(--text-secondary);"><i class="fa-solid fa-spinner fa-spin"></i> กำลังวาดไดอะแกรม...</div>`;
+            const uniqueId = 'mermaid-svg-' + Math.random().toString(36).substring(2, 9);
+            const { svg } = await mermaid.render(uniqueId, code);
+            container.innerHTML = `<div class="mermaid-rendered" style="display: flex; justify-content: center; background-color: var(--bg-tertiary); padding: 20px; border-radius: 8px; border: 1px solid var(--border-color); overflow-x: auto;">${svg}</div>`;
+        } catch (err) {
+            console.error(err);
+            container.innerHTML = `<div class="mermaid-error" style="color: #f87171; background-color: rgba(248, 113, 113, 0.05); border: 1px solid rgba(248, 113, 113, 0.2); padding: 15px; border-radius: 8px; font-size: 13px;">
+                <i class="fa-solid fa-triangle-exclamation" style="margin-right: 8px;"></i>
+                <strong>Mermaid Parsing Error:</strong><br>
+                <pre style="margin-top: 8px; white-space: pre-wrap; font-family: monospace; font-size: 12px; color: #fca5a5; background: none; border: none; padding: 0;">${err.message || err}</pre>
+            </div>`;
+        }
+    }
+
+    // Calculate Dashboard Status KPI Numbers
+    function calculateKPIs() {
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        const currentSystemYear = new Date().getFullYear();
+        
+        // Filter tasks by year for KPI calculation
+        const filteredForKPI = tasks.filter(t => {
+            if (selectedYear !== 'all') {
+                return (t.year || '').trim() === selectedYear;
+            }
+            return true;
+        });
+
+        const total = filteredForKPI.length;
+        const done = filteredForKPI.filter(t => (t.status || '').toLowerCase() === 'done').length;
+        const progress = filteredForKPI.filter(t => ['dev', 'test', 'ra', 'uat-signoff'].includes((t.status || '').toLowerCase())).length;
+        const wait = filteredForKPI.filter(t => (t.status || '').toLowerCase() === 'wait').length;
+        const cancel = filteredForKPI.filter(t => ['cancel', 'reject'].includes((t.status || '').toLowerCase())).length;
+        
+        // Calculate due today: count tasks where a DEPLOY item in the current week matches today
+        let dueTodayCount = 0;
+        const currentWeekIdx = getCurrentWeekIndex();
+        if (currentWeekIdx !== -1) {
+            const now = new Date();
+            const todayDay = now.getDate();
+            const currentYearStr = String(currentSystemYear);
+            filteredForKPI.forEach(t => {
+                const taskYear = parseInt(t.year) || currentSystemYear;
+                const yearSchedule = t.schedule && t.schedule[currentYearStr];
+                if (taskYear === currentSystemYear && yearSchedule && yearSchedule[currentWeekIdx]) {
+                    const items = normalizeWeekCell(yearSchedule[currentWeekIdx]);
+                    const hasDueToday = items.some(item => {
+                        const cls = getItemClass(item);
+                        if (cls === 'DEPLOY') {
+                            const day = parseInt(item.detail);
+                            return !isNaN(day) && day === todayDay;
+                        }
+                        return false;
+                    });
+                    if (hasDueToday) dueTodayCount++;
+                }
+            });
+        }
+        
+        statTotal.textContent = total;
+        statDone.textContent = done;
+        statProgress.textContent = progress;
+        statWait.textContent = wait;
+        statCancel.textContent = cancel;
+        statDueToday.textContent = dueTodayCount;
+
+        // Toggle glow class on Due Today KPI card
+        const dueTodayCard = document.getElementById('kpi-due-today-card');
+        if (dueTodayCard) {
+            if (dueTodayCount > 0) {
+                dueTodayCard.classList.add('has-due-today');
+            } else {
+                dueTodayCard.classList.remove('has-due-today');
+            }
+        }
+        
+        // Render My Today list
+        renderMyToday();
+    }
+
+    // Render My Today (Remarks starting with '?')
+    function renderMyToday() {
+        const container = document.getElementById('my-today-section');
+        const list = document.getElementById('my-today-list');
+        if (!container || !list) return;
+        
+        list.innerHTML = '';
+        
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        const questions = [];
+        tasks.forEach((task, idx) => {
+            if (task.remark && task.remark.trim().startsWith('?')) {
+                if (selectedYear === 'all' || (task.year || '').trim() === selectedYear) {
+                    questions.push({
+                        task: task,
+                        originalIndex: idx
+                    });
+                }
+            }
+        });
+        
+        if (questions.length === 0) {
+            container.style.display = 'none';
+            return;
+        }
+        
+        container.style.display = 'block';
+        
+        questions.forEach(item => {
+            const li = document.createElement('li');
+            li.className = 'my-today-item';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'my-today-content';
+            
+            const textDiv = document.createElement('div');
+            textDiv.className = 'my-today-text';
+            textDiv.textContent = item.task.remark.trim();
+            
+            const prjDiv = document.createElement('div');
+            prjDiv.className = 'my-today-prj';
+            prjDiv.innerHTML = `<i class="fa-solid fa-folder-open"></i> `;
+            
+            const prjStrong = document.createElement('strong');
+            prjStrong.textContent = item.task.prj.split('\n')[0];
+            prjDiv.appendChild(prjStrong);
+            
+            if (item.task.assignee) {
+                const assigneeSpan = document.createElement('span');
+                assigneeSpan.textContent = ` | `;
+                prjDiv.appendChild(assigneeSpan);
+                const userIcon = document.createElement('i');
+                userIcon.className = 'fa-solid fa-user';
+                prjDiv.appendChild(userIcon);
+                const assigneeText = document.createTextNode(` ${item.task.assignee}`);
+                prjDiv.appendChild(assigneeText);
+            }
+            
+            contentDiv.appendChild(textDiv);
+            contentDiv.appendChild(prjDiv);
+            
+            const actionDiv = document.createElement('div');
+            actionDiv.className = 'my-today-action';
+            
+            const btn = document.createElement('button');
+            btn.className = 'btn-today-resolve';
+            btn.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Answer`;
+            btn.addEventListener('click', () => {
+                openModal(item.originalIndex);
+            });
+            actionDiv.appendChild(btn);
+            
+            li.appendChild(contentDiv);
+            li.appendChild(actionDiv);
+            list.appendChild(li);
+        });
+    }
+
+    // Match status group
+    function matchesStatus(taskStatus, filter) {
+        const status = (taskStatus || '').toLowerCase();
+        if (filter === 'all') return true;
+        if (filter === 'done') return status === 'done';
+        if (filter === 'active') return ['dev', 'test', 'ra', 'uat-signoff'].includes(status);
+        if (filter === 'wait') return status === 'wait';
+        if (filter === 'cancelled') return ['cancel', 'reject'].includes(status);
+        return false;
+    }
+
+    // Determine column visibility: past weeks with no data across shown tasks are hidden
+    function getColumnVisibility(filteredTasksList, selectedYear) {
+        const isColVisible = Array(48).fill(true);
+        const currentWeekIdx = getCurrentWeekIndex();
+        const currentSystemYear = new Date().getFullYear();
+        
+        // For columns before current week, hide if there is NO data across currently filtered/shown tasks
+        for (let c = 0; c < currentWeekIdx; c++) {
+            const hasData = filteredTasksList.some(t => {
+                const displayYear = (selectedYear === 'all') ? (t.year || String(currentSystemYear)) : selectedYear;
+                const yearSchedule = t.schedule && t.schedule[displayYear];
+                return yearSchedule && normalizeWeekCell(yearSchedule[c]).length > 0;
+            });
+            isColVisible[c] = hasData;
+        }
+        return isColVisible;
+    }
+
+    // Render table header elements dynamically based on column visibility
+    function renderTableHeaders(isColVisible) {
+        const thead = document.querySelector('table thead');
+        if (!thead) return;
+
+        // Build first row (Metadata columns + Month columns with adjusted colspans)
+        let row1Html = `
+            <tr>
+                <th rowspan="2" class="col-year">Year</th>
+                <th rowspan="2" class="col-project">PRJ/MAD/MPS Name & Description</th>
+                <th rowspan="2" class="col-remark">Remark</th>
+                <th rowspan="2" class="col-release">Release</th>
+                <th rowspan="2" class="col-status">Status</th>
+                <th rowspan="2" class="col-assignee">Assignee</th>
+        `;
+
+        let cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            let visibleWeeksInMonth = 0;
+            monthObj.weeks.forEach(() => {
+                if (isColVisible[cellIdx]) {
+                    visibleWeeksInMonth++;
+                }
+                cellIdx++;
+            });
+
+            if (visibleWeeksInMonth > 0) {
+                row1Html += `<th colspan="${visibleWeeksInMonth}" style="text-align: center; border-bottom: 1px solid var(--border-color);">${monthObj.month}</th>`;
+            }
+        });
+        row1Html += `</tr>`;
+
+        // Build second row (Visible week columns only)
+        let row2Html = `<tr>`;
+        cellIdx = 0;
+        timelineHeaders.forEach(monthObj => {
+            monthObj.weeks.forEach((wkName, idx) => {
+                if (isColVisible[cellIdx]) {
+                    const isCurrentWeek = (cellIdx === getCurrentWeekIndex());
+                    const isPastWeek = (cellIdx < getCurrentWeekIndex());
+                    let thClass = 'col-week';
+                    if (isCurrentWeek) thClass += ' current-week-col';
+                    else if (isPastWeek) thClass += ' past-week-col';
+                    
+                    const dateRange = monthObj.ranges[idx];
+                    row2Html += `<th class="${thClass}" title="${monthObj.month} ${wkName} (${dateRange})">${wkName}</th>`;
+                }
+                cellIdx++;
+            });
+        });
+        row2Html += `</tr>`;
+
+        thead.innerHTML = row1Html + row2Html;
+    }
+
+    // Render Table HTML Body
+    function renderTable() {
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        
+        // 1. First calculate the filtered tasks
+        const filteredTasks = tasks.filter(t => {
+            // Multi-term search with support for negative exclusions (-term)
+            const terms = searchQuery.trim().split(/\s+/).filter(Boolean);
+            let matchesSearch = true;
+            if (terms.length > 0) {
+                for (const term of terms) {
+                    if (term.startsWith('-')) {
+                        const excludeTerm = term.slice(1);
+                        if (excludeTerm) {
+                            const isMatched = (t.prj || '').toLowerCase().includes(excludeTerm) || 
+                                              (t.remark || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.release || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.category || '').toLowerCase().includes(excludeTerm) ||
+                                              (t.assignee && (t.assignee || '').toLowerCase().includes(excludeTerm)) ||
+                                              (t.status || '').toLowerCase().includes(excludeTerm);
+                            if (isMatched) {
+                                matchesSearch = false;
+                                break;
+                            }
+                        }
+                    } else {
+                        const isMatched = (t.prj || '').toLowerCase().includes(term) || 
+                                          (t.remark || '').toLowerCase().includes(term) ||
+                                          (t.release || '').toLowerCase().includes(term) ||
+                                          (t.category || '').toLowerCase().includes(term) ||
+                                          (t.assignee && (t.assignee || '').toLowerCase().includes(term)) ||
+                                          (t.status || '').toLowerCase().includes(term);
+                        if (!isMatched) {
+                            matchesSearch = false;
+                            break;
+                        }
+                    }
+                }
+            }
+                                  
+            // Status filter logic (multi-select status filters)
+            let matchesStatusFilter = true;
+            if (activeStatusFilters.length > 0) {
+                const matchesAnyActive = activeStatusFilters.some(filter => matchesStatus(t.status, filter));
+                matchesStatusFilter = excludeStatus ? !matchesAnyActive : matchesAnyActive;
+            }
+
+            // Category filter logic (multi-select category filters)
+            let matchesCategory = true;
+            if (activeCategoryFilters.length > 0) {
+                const matchesAnyActive = activeCategoryFilters.includes(t.category);
+                matchesCategory = excludeCategory ? !matchesAnyActive : matchesAnyActive;
+            }
+            
+            // Year filter logic
+            let matchesYear = true;
+            if (selectedYear !== 'all') {
+                matchesYear = (t.year || '').trim() === selectedYear;
+            }
+            
+            return matchesSearch && matchesStatusFilter && matchesCategory && matchesYear;
+        });
+
+        // 2. Determine column visibility based on currently filtered tasks
+        const isColVisible = getColumnVisibility(filteredTasks, selectedYear);
+        
+        // 3. Dynamically build headers based on visibility
+        renderTableHeaders(isColVisible);
+        
+        const visibleWeekCount = isColVisible.filter(Boolean).length;
+        const totalColspan = 6 + visibleWeekCount;
+        
+        tableBody.innerHTML = '';
+        
+        if (filteredTasks.length === 0) {
+            emptyState.style.display = 'block';
+            return;
+        } else {
+            emptyState.style.display = 'none';
+        }
+
+        // Categorize filtered tasks for display
+        const grouped = {};
+        filteredTasks.forEach(task => {
+            if (!grouped[task.category]) {
+                grouped[task.category] = [];
+            }
+            grouped[task.category].push(task);
+        });
+
+        // Loop through each category and render rows
+        Object.keys(grouped).forEach(cat => {
+            // Render section header
+            const headerRow = document.createElement('tr');
+            headerRow.className = 'category-header-row';
+            headerRow.innerHTML = `<td colspan="${totalColspan}"><i class="fa-solid fa-folder-open" style="margin-right: 8px;"></i>${cat}</td>`;
+            tableBody.appendChild(headerRow);
+            
+            // Render tasks in category
+            grouped[cat].forEach(task => {
+                const tr = document.createElement('tr');
+                tr.className = 'task-row';
+                // Find absolute index of task in tasks array
+                const absIdx = tasks.indexOf(task);
+                
+                // Format Project Name & Description
+                const parts = task.prj.split('\n');
+                const titleText = parts[0];
+                let scopeHtml = '';
+                const hasSub = parts.length > 1;
+                
+                if (hasSub) {
+                    const subLines = parts.slice(1).join('\n');
+                    scopeHtml = `
+                        <div class="project-title-container">
+                            <div class="description-title">${titleText}</div>
+                            <span class="btn-toggle-desc"><i class="fa-solid fa-chevron-down"></i></span>
+                        </div>
+                        <div class="description-sub collapsed">${subLines}</div>
+                    `;
+                } else {
+                    scopeHtml = `<div class="description-title">${titleText}</div>`;
+                }
+                
+                // Click on row to open modal (unless clicking on toggleable project cell)
+                tr.addEventListener('click', (e) => {
+                    if (e.target.closest('.col-project') && hasSub) {
+                        return;
+                    }
+                    openModal(absIdx);
+                });
+                
+                // Status Badge class
+                let statusClass = 'badge-outline';
+                const st = (task.status || '').toLowerCase();
+                if (st === 'done') statusClass = 'badge done';
+                else if (st === 'dev') statusClass = 'badge dev';
+                else if (st === 'test') statusClass = 'badge test';
+                else if (st === 'ra') statusClass = 'badge ra';
+                else if (st === 'uat-signoff') statusClass = 'badge uatsignoff';
+                else if (st === 'reject') statusClass = 'badge reject';
+                else if (st === 'cancel') statusClass = 'badge cancel';
+                else if (st === 'wait') statusClass = 'badge wait';
+
+                // Render Year
+                const yearBadge = task.year ? `<span class="badge badge-year">${task.year}</span>` : '';
+                
+                // Build Week Columns
+                let weekCellsHtml = '';
+                const currentSystemYear = new Date().getFullYear();
+                const taskYear = parseInt(task.year) || currentSystemYear;
+                const currentWeekIdx = getCurrentWeekIndex();
+                const displayYear = (selectedYear === 'all') ? (task.year || String(currentSystemYear)) : selectedYear;
+                const yearSchedule = task.schedule[displayYear] || Array.from({length:48}, () => []);
+                
+                for (let idx = 0; idx < 48; idx++) {
+                    if (!isColVisible[idx]) continue; // Skip rendering hidden columns
+                    
+                    const cellItems = normalizeWeekCell(yearSchedule[idx]);
+                    const hasItems = cellItems.length > 0;
+                    
+                    let isCurrentWeek = false;
+                    let isPastWeek = false;
+                    
+                    if (taskYear === currentSystemYear) {
+                        isCurrentWeek = (idx === currentWeekIdx);
+                        isPastWeek = (idx < currentWeekIdx);
+                    } else if (taskYear < currentSystemYear) {
+                        isPastWeek = true;
+                    } // If taskYear > currentSystemYear, it remains false (future)
+                    
+                    let tdClass = 'col-week';
+                    if (isCurrentWeek) tdClass += ' current-week-col';
+                    else if (isPastWeek) tdClass += ' past-week-col';
+                    
+                    if (hasItems) {
+                        tdClass += ' has-items week-active';
+                        
+                        // Check if any item is a due-today DEPLOY
+                        let hasDueToday = false;
+                        cellItems.forEach(item => {
+                            if (getItemClass(item) === 'DEPLOY' && isCurrentWeek) {
+                                const day = parseInt(item.detail);
+                                if (!isNaN(day) && day === new Date().getDate()) {
+                                    hasDueToday = true;
+                                }
+                            }
+                        });
+                        
+                        // Check if any DEPLOY item exists to show target-date highlight
+                        const hasDeployItem = cellItems.some(item => getItemClass(item) === 'DEPLOY');
+                        if (hasDeployItem) tdClass += ' target-date-cell';
+                        if (hasDueToday) tdClass += ' due-today-cell';
+                        
+                        const badgesHtml = cellItems.map(item => {
+                            const cls = getItemClass(item);
+                            const lbl = getItemLabel(item);
+                            let extra = '';
+                            if (cls === 'DEPLOY' && hasDueToday && isCurrentWeek) {
+                                const day = parseInt(item.detail);
+                                if (!isNaN(day) && day === new Date().getDate()) {
+                                    extra = ' due-today';
+                                }
+                            }
+                            return `<span class="sch-badge ${cls}${extra}" title="${lbl}">${lbl}</span>`;
+                        }).join('');
+                        
+                        weekCellsHtml += `<td class="${tdClass}"><div class="week-items-stack">${badgesHtml}</div></td>`;
+                    } else {
+                        weekCellsHtml += `<td class="${tdClass}"></td>`;
+                    }
+                }
+
+                const assigneeBadge = task.assignee ? `<span class="badge-outline" style="color:#a5b4fc; border-color:rgba(165,180,252,0.3); font-size:11px; padding:2px 6px;">${task.assignee}</span>` : '-';
+                tr.innerHTML = `
+                    <td class="col-year">${yearBadge}</td>
+                    <td class="col-project">${scopeHtml}</td>
+                    <td class="col-remark" style="font-size:12px; color:var(--text-secondary); white-space:pre-line;">${task.remark}</td>
+                    <td class="col-release" style="text-align:center;">${task.release ? `<span class="badge-outline" style="color:#60a5fa; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : ''}</td>
+                    <td class="col-status"><span class="${statusClass}">${task.status || '-'}</span></td>
+                    <td class="col-assignee" style="text-align:center;">${assigneeBadge}</td>
+                    ${weekCellsHtml}
+                `;
+                tableBody.appendChild(tr);
+                
+                if (hasSub) {
+                    const projectCell = tr.querySelector('.col-project');
+                    const sub = projectCell.querySelector('.description-sub');
+                    projectCell.addEventListener('click', (e) => {
+                        const toggleBtn = projectCell.querySelector('.btn-toggle-desc i');
+                        if (sub.classList.contains('collapsed')) {
+                            sub.classList.remove('collapsed');
+                            if (toggleBtn) toggleBtn.className = 'fa-solid fa-chevron-up';
+                        } else {
+                            sub.classList.add('collapsed');
+                            if (toggleBtn) toggleBtn.className = 'fa-solid fa-chevron-down';
+                        }
+                    });
+                }
+            });
+        });
+    }
+
+    // Modal Control: View Mode
+    function openModal(taskIdx) {
+        currentTaskIndex = taskIdx;
+        const task = tasks[taskIdx];
+        
+        modalTitleText.textContent = "Task Details";
+        modalWrapper.classList.remove('mode-editing');
+        
+        // Reset tab to Details
+        switchModalTab('details');
+        
+        // Populate Banner/Header Details
+        const parts = task.prj.split('\n');
+        modalTaskTitleHeader.textContent = parts[0] || 'Untitled Project';
+        modalTaskSubtitleHeader.textContent = task.category || 'Uncategorized';
+        modalTaskAvatar.textContent = (task.category || 'T').charAt(0).toUpperCase();
+        
+        // Show Category and Year
+        modalTaskCategory.textContent = task.category;
+        modalTaskYear.textContent = task.year || "None Specified";
+        
+        // Scope block
+        modalTaskScope.textContent = task.prj;
+        
+        // Remarks
+        if (task.remark) {
+            modalTaskRemark.textContent = task.remark;
+            modalFieldRemark.style.display = 'block';
+        } else {
+            modalFieldRemark.style.display = 'none';
+        }
+        
+        // Release badge
+        modalTaskRelease.innerHTML = task.release ? 
+            `<span class="badge badge-outline" style="color:#60a5fa; font-size:13px; padding:6px 12px; border-color:rgba(96,165,250,0.3)">${task.release}</span>` : 
+            `<span style="color:var(--text-secondary); font-size:13px; font-style:italic;">No Target Release</span>`;
+            
+        // Status badge
+        let statusClass = 'badge-outline';
+        const st = (task.status || '').toLowerCase();
+        if (st === 'done') statusClass = 'badge done';
+        else if (st === 'dev') statusClass = 'badge dev';
+        else if (st === 'test') statusClass = 'badge test';
+        else if (st === 'ra') statusClass = 'badge ra';
+        else if (st === 'uat-signoff') statusClass = 'badge uatsignoff';
+        else if (st === 'reject') statusClass = 'badge reject';
+        else if (st === 'cancel') statusClass = 'badge cancel';
+        else if (st === 'wait') statusClass = 'badge wait';
+        modalTaskStatus.innerHTML = `<span class="${statusClass}" style="font-size:13px; padding:6px 12px;">${task.status || 'UNASSIGNED'}</span>`;
+        
+        // Assignee badge
+        modalTaskAssignee.innerHTML = task.assignee ? 
+            `<span class="badge badge-outline" style="color:#a5b4fc; font-size:13px; padding:6px 12px; border-color:rgba(165,180,252,0.3)">${task.assignee}</span>` : 
+            `<span style="color:var(--text-secondary); font-size:13px; font-style:italic;">Unassigned</span>`;
+            
+        // Render Header Meta Badges
+        if (modalBadgeYearWrapper) modalBadgeYearWrapper.innerHTML = `<span class="badge badge-year" style="font-size:12px; padding:6px 12px;">Year ${task.year || '2026'}</span>`;
+        if (modalBadgeReleaseWrapper) modalBadgeReleaseWrapper.innerHTML = task.release ? `<span class="badge badge-outline" style="color:#60a5fa; font-size:12px; padding:6px 12px; border-color:rgba(96,165,250,0.3)">Release: ${task.release}</span>` : '<span class="badge badge-outline" style="color:var(--text-secondary); font-size:12px; padding:6px 12px; border-color:rgba(255,255,255,0.05)">No Release Target</span>';
+        if (modalBadgeStatusWrapper) modalBadgeStatusWrapper.innerHTML = `<span class="${statusClass}" style="font-size:12px; padding:6px 12px;">Status: ${task.status || 'UNASSIGNED'}</span>`;
+        if (modalBadgeAssigneeWrapper) modalBadgeAssigneeWrapper.innerHTML = task.assignee ? `<span class="badge badge-outline" style="color:#a5b4fc; font-size:12px; padding:6px 12px; border-color:rgba(165,180,252,0.3)">Assignee: ${task.assignee}</span>` : '<span class="badge badge-outline" style="color:var(--text-secondary); font-size:12px; padding:6px 12px; border-color:rgba(255,255,255,0.05)">Unassigned</span>';
+        
+        // Clone schedule into editingSchedule and render timeline
+        editingSchedule = JSON.parse(JSON.stringify(task.schedule || {}));
+        const currentSystemYear = new Date().getFullYear();
+        modalSelectedYear = task.year || String(currentSystemYear);
+        if (modalScheduleYearSelect) {
+            modalScheduleYearSelect.value = modalSelectedYear;
+        }
+        renderModalTimeline(false);
+        
+        if (formMermaid) {
+            formMermaid.value = task.mermaid || '';
+        }
+        if (modalMermaidPreviewContainer) {
+            modalMermaidPreviewContainer.innerHTML = '';
+        }
+        renderMermaidDiagram(task.mermaid || '', 'modal-mermaid-view-container');
+
+        detailModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Modal Control: Add New Task
+    function openModalForAdd() {
+        currentTaskIndex = null;
+        modalTitleText.textContent = "Create New Task";
+        modalWrapper.classList.add('mode-editing');
+        
+        // Reset tab to Details
+        switchModalTab('details');
+        
+        // Set Banner/Header Placeholders
+        modalTaskTitleHeader.textContent = 'Create New Task';
+        modalTaskSubtitleHeader.textContent = 'Enter task details below';
+        modalTaskAvatar.textContent = '+';
+        
+        if (modalBadgeYearWrapper) modalBadgeYearWrapper.innerHTML = '';
+        if (modalBadgeReleaseWrapper) modalBadgeReleaseWrapper.innerHTML = '';
+        if (modalBadgeStatusWrapper) modalBadgeStatusWrapper.innerHTML = '';
+        if (modalBadgeAssigneeWrapper) modalBadgeAssigneeWrapper.innerHTML = '';
+        
+        // Reset fields
+        formCategorySelect.value = formCategorySelect.options[0].value;
+        formCategoryCustom.value = '';
+        formCategoryCustom.style.display = 'none';
+        
+        const selectedYear = yearFilter ? yearFilter.value : 'all';
+        const currentSystemYear = new Date().getFullYear();
+        formYear.value = selectedYear !== 'all' ? selectedYear : String(currentSystemYear);
+        formPrj.value = '';
+        formRemark.value = '';
+        formRelease.value = '';
+        formStatus.value = '';
+        formAssignee.value = '';
+        modalFieldRemark.style.display = 'block';
+        
+        // Show delete button? Hide it since we are adding
+        formDeleteBtn.style.display = 'none';
+        const deleteBtnView = document.getElementById('modal-delete-btn-view');
+        if (deleteBtnView) deleteBtnView.style.display = 'none';
+        
+        // Initialize editingSchedule and selected year
+        editingSchedule = {};
+        modalSelectedYear = selectedYear !== 'all' ? selectedYear : String(currentSystemYear);
+        if (modalScheduleYearSelect) {
+            modalScheduleYearSelect.value = modalSelectedYear;
+        }
+        editingSchedule[modalSelectedYear] = Array.from({length:48}, () => []);
+        
+        // Render Timeline inputs in Edit grid
+        renderModalTimeline(true);
+        
+        if (formMermaid) {
+            formMermaid.value = '';
+        }
+        if (modalMermaidViewContainer) {
+            modalMermaidViewContainer.innerHTML = '';
+        }
+        if (modalMermaidPreviewContainer) {
+            modalMermaidPreviewContainer.innerHTML = '';
+        }
+        
+        detailModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    // Toggle Modal to Edit Mode
+    function enterEditMode() {
+        const task = tasks[currentTaskIndex];
+        modalTitleText.textContent = "Edit Task Details";
+        modalWrapper.classList.add('mode-editing');
+        formDeleteBtn.style.display = 'block';
+        
+        // Pre-populate input values
+        if (Array.from(formCategorySelect.options).some(opt => opt.value === task.category)) {
+            formCategorySelect.value = task.category;
+            formCategoryCustom.style.display = 'none';
+        } else {
+            formCategorySelect.value = "_new_";
+            formCategoryCustom.style.display = 'block';
+            formCategoryCustom.value = task.category;
+        }
+        
+        formYear.value = task.year || '';
+        formPrj.value = task.prj;
+        formRemark.value = task.remark || '';
+        formRelease.value = task.release || '';
+        formStatus.value = task.status;
+        formAssignee.value = task.assignee || '';
+        modalFieldRemark.style.display = 'block';
+        
+        // Render Timeline weeks in Edit grid
+        renderModalTimeline(true);
+        
+        if (formMermaid) {
+            formMermaid.value = task.mermaid || '';
+        }
+        if (modalMermaidPreviewContainer) {
+            modalMermaidPreviewContainer.innerHTML = '';
+        }
+    }
+
+    // Exit Edit mode and restore values
+    function exitEditMode() {
+        openModal(currentTaskIndex);
+    }
+
+    // Close Modal completely
+    function closeModal() {
+        detailModal.classList.remove('active');
+        document.body.style.overflow = '';
+        currentTaskIndex = null;
+    }
+
+    // Save current modal schedule inputs to editingSchedule buffer
+    // Note: with multi-item schedule, editingSchedule is updated real-time via event listeners
+    // This function is kept for compatibility but does nothing
+    function bufferCurrentScheduleInputs() {
+        // No-op: editingSchedule is maintained directly by the add/remove item event handlers
+    }
+
+    // Save Add or Edit changes
+    function saveChanges() {
+        // Validation
+        const prjName = formPrj.value.trim();
+        if (!prjName) {
+            alert('Please enter a Task Name!');
+            formPrj.focus();
+            return;
+        }
+        
+        let category = formCategorySelect.value;
+        if (category === "_new_") {
+            category = formCategoryCustom.value.trim();
+            if (!category) {
+                alert('Please enter a custom category name!');
+                formCategoryCustom.focus();
+                return;
+            }
+        }
+        
+        // Parse timeline weeks input values into buffer
+        bufferCurrentScheduleInputs();
+        
+        const taskData = {
+            year: formYear.value.trim(),
+            prj: prjName,
+            remark: formRemark.value.trim(),
+            release: formRelease.value.trim(),
+            status: formStatus.value,
+            assignee: formAssignee.value.trim(),
+            schedule: editingSchedule,
+            category: category,
+            mermaid: formMermaid ? formMermaid.value.trim() : ""
+        };
+        
+        if (currentTaskIndex === null) {
+            // Adding a new task
+            tasks.push(taskData);
+            alert('New task added successfully!');
+        } else {
+            // Saving edited task
+            tasks[currentTaskIndex] = taskData;
+            alert('Task changes saved successfully!');
+        }
+        
+        saveData();
+        populateCategories();
+        calculateKPIs();
+        renderTable();
+        closeModal();
+    }
+
+    // Delete Task
+    function deleteTask() {
+        if (currentTaskIndex === null) return;
+        
+        if (confirm('Are you sure you want to delete this task? This operation cannot be undone.')) {
+            tasks.splice(currentTaskIndex, 1);
+            saveData();
+            populateCategories();
+            calculateKPIs();
+            renderTable();
+            closeModal();
+            alert('Task deleted successfully.');
+        }
+    }
+
+    // Download/Export tasks.json
+    function exportTasksJSON() {
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(tasks, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "tasks.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+        
+        // Show download success instructions
+        alert('File "tasks.json" downloaded successfully!\n\nTo make your changes permanent, please drag the downloaded file into your workspace and overwrite the old one.');
+    }
+
+    // Send Summary Message to LINE Notify
+    function sendLineSummary() {
+        const currentWeekIdx = getCurrentWeekIndex();
+        // Filter tasks that need to be done (not Done, Cancel, Reject, or empty) and due in the current week
+        const currentSystemYear = new Date().getFullYear();
+        const currentYearStr = String(currentSystemYear);
+        const pendingTasks = tasks.filter(t => {
+            const status = (t.status || '').toLowerCase();
+            const isPending = status !== 'done' && status !== 'cancel' && status !== 'reject' && status !== '';
+            const yearSchedule = t.schedule && t.schedule[currentYearStr];
+            const isDueThisWeek = yearSchedule && yearSchedule[currentWeekIdx] && String(yearSchedule[currentWeekIdx]).trim() !== '';
+            return isPending && isDueThisWeek;
+        });
+        
+        // Group by assignee
+        const groups = {};
+        pendingTasks.forEach(t => {
+            const assignee = (t.assignee || '').trim() || 'Unassigned';
+            if (!groups[assignee]) {
+                groups[assignee] = [];
+            }
+            groups[assignee].push(t);
+        });
+        
+        // Format the message body
+        let body = '';
+        const assignees = Object.keys(groups).sort();
+        
+        if (assignees.length === 0) {
+            body = '🎉 ไม่มีงานรอดำเนินการในระบบ!';
+        } else {
+            assignees.forEach(assignee => {
+                const list = groups[assignee];
+                body += `\n👤 ${assignee} (${list.length} งาน):\n`;
+                list.forEach(t => {
+                    let statusLabel = t.status || 'Active';
+                    if (statusLabel.toLowerCase() === 'dev') statusLabel = 'Dev';
+                    else if (statusLabel.toLowerCase() === 'test') statusLabel = 'Test';
+                    else if (statusLabel.toLowerCase() === 'ra') statusLabel = 'RA';
+                    else if (statusLabel.toLowerCase() === 'uat-signoff') statusLabel = 'UAT-SignOff';
+                    else if (statusLabel.toLowerCase() === 'wait') statusLabel = 'Wait';
+                    
+                    body += ` • [${statusLabel}] ${t.prj.split('\n')[0]}\n`;
+                });
+            });
+        }
+        
+        // Calculate upcoming deployment schedules from DEPLOY items
+        const upcomingDeploys = [];
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        tasks.forEach(t => {
+            const status = (t.status || '').toLowerCase();
+            const isPending = status !== 'done' && status !== 'cancel' && status !== 'reject' && status !== '';
+            if (!isPending) return;
+
+            const taskYear = parseInt(t.year) || currentSystemYear;
+            const yearSchedule = t.schedule && t.schedule[taskYear];
+            if (!yearSchedule) return;
+
+            for (let idx = 0; idx < 48; idx++) {
+                const items = normalizeWeekCell(yearSchedule[idx]);
+                items.forEach(item => {
+                    if (getItemClass(item) === 'DEPLOY') {
+                        const day = parseInt(item.detail);
+                        if (!isNaN(day) && day > 0) {
+                            const month = Math.floor(idx / 4);
+                            const deployDate = new Date(taskYear, month, day);
+                            deployDate.setHours(0, 0, 0, 0);
+                            if (deployDate >= today) {
+                                upcomingDeploys.push({
+                                    prj: t.prj.split('\n')[0],
+                                    date: deployDate,
+                                    assignee: (t.assignee || '').trim() || 'Unassigned'
+                                });
+                            }
+                        }
+                    }
+                });
+            }
+        });
+
+        upcomingDeploys.sort((a, b) => a.date - b.date);
+
+        const formatDate = (d) => {
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yyyy = d.getFullYear();
+            return `${dd}/${mm}/${yyyy}`;
+        };
+
+        let nextDeployBody = '';
+        if (upcomingDeploys.length === 0) {
+            nextDeployBody = ' • ไม่มีกำหนดการ Deploy ในอนาคต';
+        } else {
+            nextDeployBody = upcomingDeploys.map(d => ` • [${formatDate(d.date)}] ${d.prj} (${d.assignee})`).join('\n');
+        }
+
+        const project = localStorage.getItem('ccms_project') || 'CCMS';
+        const timestamp = new Date().toLocaleString('th-TH', { timeZone: 'Asia/Bangkok' });
+        const message = `
+📅 Daily ${project} Task Notice 📅
+----------------------------------
+สรุปงานรอดำเนินการแยกตามผู้รับผิดชอบ:
+${body}
+----------------------------------
+Next Deploy:
+${nextDeployBody}
+----------------------------------
+Sent on: ${timestamp}
+`.trim();
+
+        if (typeof google === 'undefined') {
+            alert('LINE Notification is only available in the Google Apps Script deployment.\n\nSummary message would be:\n\n' + message);
+            return;
+        }
+
+        const notifyBtn = document.getElementById('btn-line-notify');
+        const originalHtml = notifyBtn.innerHTML;
+        notifyBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sending...';
+        notifyBtn.disabled = true;
+
+        google.script.run
+            .withSuccessHandler(function() {
+                notifyBtn.innerHTML = originalHtml;
+                notifyBtn.disabled = false;
+                alert('Line summary sent successfully!');
+            })
+            .withFailureHandler(function(err) {
+                notifyBtn.innerHTML = originalHtml;
+                notifyBtn.disabled = false;
+                console.error(err);
+                alert('Failed to send Line Notification!\nError: ' + (err.message || err) + '\n\nMake sure LINE_CHANNEL_ACCESS_TOKEN and LINE_TARGET_ID are set in Google Apps Script Project Settings -> Script Properties.');
+            })
+            .sendLineNotification(message);
+    }
+
+    function updateUIForProject(project) {
+        document.title = `${project} Project Schedule Tracking Portal`;
+        const mainTitle = document.getElementById('main-portal-title');
+        if (mainTitle) {
+            mainTitle.textContent = `${project} Project Schedule Tracking Portal`;
+        }
+    }
+
+    // Start loading tasks
+    window.addEventListener('DOMContentLoaded', () => {
+        const projectSelector = document.getElementById('project-selector');
+        if (projectSelector) {
+            const project = localStorage.getItem('ccms_project') || 'CCMS';
+            projectSelector.value = project;
+            updateUIForProject(project);
+            
+            projectSelector.addEventListener('change', (e) => {
+                const newProject = e.target.value;
+                localStorage.setItem('ccms_project', newProject);
+                updateUIForProject(newProject);
+                loadTasks();
+            });
+        }
+        loadTasks();
+    });
+</script>
+</body>
+</html>

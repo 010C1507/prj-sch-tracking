@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compact Card Issue Timeline</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Sarabun', sans-serif; 
+            background-color: #f1f5f9; 
+        }
+        /* Custom scrollbar for better appearance */
+        ::-webkit-scrollbar { height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <div class="w-full max-w-5xl bg-white rounded-3xl shadow-xl p-6 sm:p-10 border border-slate-100">
+        <div class="flex items-center justify-between mb-8">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800 tracking-tight">Timeline การออกบัตร</h1>
+                <p class="text-sm text-slate-500 mt-1">สรุปแบบกระชับ (BMGR → CCMS → Card Holder Full)</p>
+            </div>
+            <div class="hidden sm:flex bg-slate-50 rounded-lg p-2 border border-slate-100">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </div>
+        </div>
+
+        <div class="w-full overflow-x-auto pb-4">
+            <div class="min-w-[760px] relative w-full pt-2">
+                <!-- เส้นเชื่อมระหว่างจุด (Background Line) -->
+                <div class="absolute top-[4.5rem] left-[12.5%] right-[12.5%] h-1 bg-slate-200 -z-0 rounded"></div>
+
+                <div class="flex justify-between items-start relative z-10 gap-2">
+                    
+                    <!-- Step 1 -->
+                    <div class="flex-1 flex flex-col items-center text-center">
+                        <div class="h-10 flex items-end justify-center mb-3">
+                            <span class="text-sm font-bold text-blue-700 bg-blue-50 border border-blue-200/60 px-3 py-1 rounded-full shadow-sm whitespace-nowrap">
+                                2025/06/10 <span class="text-blue-500 font-medium">Midday</span>
+                            </span>
+                        </div>
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center text-white shadow-md border-4 border-white ring-1 ring-slate-100 mb-3 transition-transform hover:scale-110">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-1">ลูกค้าออกบัตร</h3>
+                        <p class="text-xs text-slate-500">ทำรายการผ่าน BMGR</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="flex-1 flex flex-col items-center text-center">
+                        <div class="h-10 flex items-end justify-center mb-3">
+                            <span class="text-sm font-bold text-amber-700 bg-amber-50 border border-amber-200/60 px-3 py-1 rounded-full shadow-sm whitespace-nowrap">
+                                2025/06/11 <span class="text-amber-500 font-medium">02:00 a.m.</span>
+                            </span>
+                        </div>
+                        <div class="w-10 h-10 bg-amber-500 rounded-full flex items-center justify-center text-white shadow-md border-4 border-white ring-1 ring-slate-100 mb-3 transition-transform hover:scale-110">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-1">BMGR ส่งข้อมูลบัตร</h3>
+                        <p class="text-xs text-slate-500">ส่งให้ CCMS เพื่อ issue</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="flex-1 flex flex-col items-center text-center">
+                        <div class="h-10 flex items-end justify-center mb-3">
+                            <span class="text-sm font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/60 px-3 py-1 rounded-full shadow-sm whitespace-nowrap">
+                                CCMS Processing
+                            </span>
+                        </div>
+                        <div class="w-10 h-10 bg-emerald-500 rounded-full flex items-center justify-center text-white shadow-md border-4 border-white ring-1 ring-slate-100 mb-3 transition-transform hover:scale-110">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-2">กระบวนการใน CCMS</h3>
+                        <div class="text-xs text-slate-600 bg-slate-50 border border-slate-200/60 rounded-lg p-2.5 inline-block text-left shadow-sm w-48">
+                            <div class="flex justify-between items-center mb-1.5 pb-1.5 border-b border-slate-200/60">
+                                <span class="font-semibold text-slate-700">issuelog:</span> 
+                                <span class="text-blue-600 font-medium">2025/06/10</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="font-semibold text-slate-700">stamp:</span> 
+                                <span class="text-amber-600 font-medium">11/06 02:00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="flex-1 flex flex-col items-center text-center">
+                        <div class="h-10 flex items-end justify-center mb-3">
+                            <span class="text-sm font-bold text-purple-700 bg-purple-50 border border-purple-200/60 px-3 py-1 rounded-full shadow-sm whitespace-nowrap">
+                                2025/06/12 <span class="text-purple-500 font-medium">12:30</span>
+                            </span>
+                        </div>
+                        <div class="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center text-white shadow-md border-4 border-white ring-1 ring-slate-100 mb-3 transition-transform hover:scale-110">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        </div>
+                        <h3 class="text-sm font-bold text-slate-800 mb-2">ส่งออก Card Holder Full</h3>
+                        <div class="text-xs text-slate-600 bg-purple-50 border border-purple-200/60 rounded-lg p-2.5 inline-block shadow-sm">
+                            ใช้ไฟล์วันที่ <span class="font-bold text-purple-700 text-[13px]">20250611</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

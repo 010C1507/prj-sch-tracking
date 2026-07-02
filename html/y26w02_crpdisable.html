@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Y26W02_CRPDISABLE · CCMS Support Dashboard</title>
+<style>
+/* ═══════════════════════════════════════════════
+   CCMS SUPPORT DASHBOARD - PROJECT DETAIL
+   Y26W02_CRPDISABLE - Kafka Integration
+   ═══════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=Sarabun:wght@300;400;500;600;700;800&display=swap');
+
+body {
+  font-family: 'Sarabun', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: #f8fafc;
+  color: #0f172a;
+  min-height: 100vh;
+  padding: 28px 20px;
+}
+.page { max-width: 1200px; margin: 0 auto; }
+
+/* Header / Hero */
+.hero {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  padding: 32px;
+  border-radius: 20px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(14, 165, 233, 0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-tag {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #38bdf8;
+  margin-bottom: 8px;
+  display: inline-block;
+}
+.hero h1 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+.hero h1 span {
+  color: #38bdf8;
+}
+.hero-sub {
+  color: #94a3b8;
+  font-size: 14px;
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.hero-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+.btn-sky {
+  background: #0ea5e9;
+  color: #ffffff;
+}
+.btn-sky:hover {
+  background: #0284c7;
+}
+.btn-outline {
+  background: transparent;
+  border-color: #334155;
+  color: #94a3b8;
+}
+.btn-outline:hover {
+  background: #1e293b;
+  color: #ffffff;
+}
+
+/* KPI Cards */
+.kpi-banner {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+@media (max-width: 900px) { .kpi-banner { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .kpi-banner { grid-template-columns: 1fr; } }
+
+.kpi-card {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+}
+.kpi-card.sky { border-left: 4px solid #0ea5e9; }
+.kpi-card.emerald { border-left: 4px solid #10b981; }
+.kpi-card.amber { border-left: 4px solid #f59e0b; }
+.kpi-card.violet { border-left: 4px solid #8b5cf6; }
+
+.kpi-val {
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.1;
+  color: #0f172a;
+  margin-bottom: 4px;
+}
+.kpi-card.sky .kpi-val { color: #0ea5e9; }
+.kpi-card.emerald .kpi-val { color: #10b981; }
+.kpi-card.amber .kpi-val { color: #f59e0b; }
+.kpi-card.violet .kpi-val { color: #8b5cf6; }
+
+.kpi-title {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.kpi-desc {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 6px;
+}
+
+/* Two Column Layout */
+.layout-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } }
+
+/* Section Header */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.section-header h2 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #334155;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-header h2::before {
+  content: '';
+  display: block;
+  width: 4px;
+  height: 16px;
+  background: #0ea5e9;
+  border-radius: 2px;
+}
+
+/* Content Card */
+.card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e2e8f0;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+/* Task Table style */
+.task-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.task-table th {
+  padding: 12px 16px;
+  border-bottom: 2px solid #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+.task-table td {
+  padding: 14px 16px;
+  border-bottom: 1px solid #f1f5f9;
+  color: #334155;
+  font-size: 13.5px;
+}
+.task-table tr:last-child td {
+  border-bottom: none;
+}
+.task-table tr:hover td {
+  background: #f8fafc;
+}
+
+/* Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.badge-dev { background: #e0f2fe; color: #0369a1; }
+.badge-test { background: #ecfdf5; color: #047857; }
+.badge-ops { background: #fffbeb; color: #b45309; }
+.badge-mgmt { background: #f5f3ff; color: #6d28d9; }
+
+/* Filter Buttons */
+.filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  background: #f1f5f9;
+  border: none;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #475569;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: #0f172a;
+  color: #ffffff;
+}
+
+/* Visual chart card */
+.chart-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+/* Progress bar inside table */
+.bar-track {
+  width: 60px;
+  height: 6px;
+  background: #e2e8f0;
+  border-radius: 3px;
+  display: inline-block;
+  vertical-align: middle;
+  margin-left: 8px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: #0ea5e9;
+  border-radius: 3px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px;
+  color: #94a3b8;
+  font-size: 12px;
+  border-top: 1px solid #e2e8f0;
+  margin-top: 40px;
+}
+
+/* Micro animations */
+.pulse-icon {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  background: #f59e0b;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7);
+  animation: pulse 1.6s infinite;
+}
+/* Gantt Chart Styling */
+.gantt-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.gantt-row {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.gantt-label {
+  width: 180px;
+  font-weight: 600;
+  color: #334155;
+  flex-shrink: 0;
+  padding-right: 12px;
+}
+.gantt-timeline-container {
+  flex-grow: 1;
+  background: #f1f5f9;
+  height: 24px;
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+}
+.gantt-bar {
+  position: absolute;
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  transition: all 0.2s ease;
+}
+.gantt-bar:hover {
+  filter: brightness(0.95);
+  transform: scaleY(1.05);
+}
+.gantt-weeks-header {
+  display: flex;
+  margin-left: 180px;
+  margin-bottom: 8px;
+  border-bottom: 2px solid #cbd5e1;
+  padding-bottom: 4px;
+}
+.gantt-week-col {
+  flex-grow: 1;
+  flex-basis: 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748b;
+  border-right: 1px dashed #cbd5e1;
+}
+.gantt-week-col:last-child {
+  border-right: none;
+}
+.gantt-info-card {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+.gantt-info-icon {
+  background: #0ea5e9;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+@keyframes pulse {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(245, 158, 11, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── HERO / HEADER ── -->
+  <div class="hero">
+    <div class="hero-tag">CCMS Support &bull; Y26W02</div>
+    <h1>Y26W02_CRPDISABLE <span>Kafka Module</span></h1>
+    <div class="hero-sub">
+      <span>📂 Status: <span class="pulse-icon"></span> Planned</span>
+      <span>⏱️ Total Effort: <strong>75 Man-Days</strong></span>
+    </div>
+    <p style="margin-top: 12px; font-size: 13.5px; color: #94a3b8; max-width: 750px;">
+      งานพัฒนาโมดูล CCMS เพื่อเชื่อมต่อกับ Apache Kafka สำหรับดึงข้อมูลและจัดการ Logic การบล็อก/ปลดบล็อกบัตร (Block/Unblock) รวมไปถึงการพัฒนา Interface IIP เพื่อดึงข้อมูลบัญชีและ Customer Tier เพื่อประเมินวงเงินและทำรายการปรับเพิ่ม/ลดวงเงิน
+    </p>
+    <div class="hero-actions">
+      <a href="#" onclick="if(window.self !== window.top) { window.parent.showDashboard(); return false; } else { window.location.href='index.html'; }" class="btn btn-outline">
+        <svg style="width: 14px; height: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        กลับหน้า Portal
+      </a>
+      <button class="btn btn-sky" onclick="window.print()">
+        📄 Print Summary
+      </button>
+    </div>
+  </div>
+
+  <!-- ── KPI BANNER ── -->
+  <div class="kpi-banner">
+    <div class="kpi-card sky">
+      <div class="kpi-val">45</div>
+      <div class="kpi-title">Development</div>
+      <div class="kpi-desc">พัฒนาโมดูล &amp; Interface logic (60.0%)</div>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-val">16</div>
+      <div class="kpi-title">QA &amp; PT / NFT</div>
+      <div class="kpi-desc">การทดสอบระบบและ Non-Functional (21.3%)</div>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-val">9</div>
+      <div class="kpi-title">DevOps &amp; Infra</div>
+      <div class="kpi-desc">เตรียม Env, Pipeline, Change Deploy (12.0%)</div>
+    </div>
+    <div class="kpi-card violet">
+      <div class="kpi-val">5</div>
+      <div class="kpi-title">Management</div>
+      <div class="kpi-desc">RA / PM และทีมงานประสานงาน (6.7%)</div>
+    </div>
+  </div>
+
+  <!-- ── TIMELINE & GANTT SECTION ── -->
+  <div class="section-header" style="margin-top: 24px; margin-bottom: 16px;">
+    <h2>แผนการดำเนินงาน (9-Week Project Timeline)</h2>
+  </div>
+
+  <div class="card" style="margin-bottom: 24px;">
+    <div class="gantt-info-card">
+      <div class="gantt-info-icon">⏱️</div>
+      <div style="font-size: 13.5px; color: #0369a1; line-height: 1.6;">
+        <strong>การคำนวณระยะเวลาของโครงการ (ทีมพัฒนา 2 คน):</strong><br>
+        • <strong>เวลาทำงานปกติ</strong>: วันจันทร์ - ศุกร์ (5 วันทำการต่อสัปดาห์)<br>
+        • <strong>ส่วนงานพัฒนา (Development & DevOps Env)</strong>: งานพัฒนา 45 mds + Env Setup 5 mds = 50 Man-Days. ใช้ผู้พัฒนา <strong>2 คน</strong> ทำงานคู่ขนานกัน &rarr; 50 / 2 = <strong>25 วันทำการ (5 สัปดาห์)</strong><br>
+        • <strong>ส่วนงานทดสอบและเตรียมขึ้นระบบ (Testing & Deploy)</strong>: SIT/PT (13 วัน) + NFT (3 วัน) + Deploy (2 วัน) = 18 วันทำการ = <strong>3.6 สัปดาห์</strong> (เริ่มดำเนินการตามลำดับหลังจากงานพัฒนาเสร็จสิ้น)<br>
+        • <strong>รวมระยะเวลาดำเนินโครงการทั้งหมด</strong>: 25 วัน (Dev) + 18 วัน (Test & Deploy) = 43 วันทำการ = <strong>8.6 สัปดาห์ (~ 9 สัปดาห์)</strong><br>
+        <span style="font-size: 12px; color: #0284c7;">* หมายเหตุ: ส่วนงาน RA &amp; PM (5 mds) และ Pipeline Setup (2 mds) จะดำเนินการควบคู่กันไปในระหว่างเฟสพัฒนา จึงไม่บวกเพิ่มระยะเวลาในแผนงาน</span>
+      </div>
+    </div>
+
+    <div class="gantt-weeks-header">
+      <div class="gantt-week-col">22/06</div>
+      <div class="gantt-week-col">29/06</div>
+      <div class="gantt-week-col">06/07</div>
+      <div class="gantt-week-col">13/07</div>
+      <div class="gantt-week-col">20/07</div>
+      <div class="gantt-week-col">27/07</div>
+      <div class="gantt-week-col">03/08</div>
+      <div class="gantt-week-col">10/08</div>
+      <div class="gantt-week-col">17/08</div>
+    </div>
+
+    <div class="gantt-chart">
+      <!-- Row 1: Env & POC -->
+      <div class="gantt-row">
+        <div class="gantt-label">1. Prepare Env, Docker &amp; POC</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 0%; width: 11.11%; background: #f59e0b;">Week 1</div>
+        </div>
+      </div>
+
+      <!-- Row 2: Core Dev -->
+      <div class="gantt-row">
+        <div class="gantt-label">2. Kafka GET/PUT &amp; IIP Dev</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 11.11%; width: 22.22%; background: #0ea5e9;">Weeks 2-3</div>
+        </div>
+      </div>
+
+      <!-- Row 3: Logic & Exception -->
+      <div class="gantt-row">
+        <div class="gantt-label">3. DB Logic &amp; Exception</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 33.33%; width: 22.22%; background: #0ea5e9;">Weeks 4-5</div>
+        </div>
+      </div>
+
+      <!-- Row 4: Test Team / SIT & PT -->
+      <div class="gantt-row">
+        <div class="gantt-label">4. Test Team / SIT &amp; PT</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 55.56%; width: 22.22%; background: #10b981;">Weeks 6-7</div>
+        </div>
+      </div>
+
+      <!-- Row 5: NFT Testing -->
+      <div class="gantt-row">
+        <div class="gantt-label">5. NFT Testing</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 77.78%; width: 11.11%; background: #10b981;">Week 8</div>
+        </div>
+      </div>
+
+      <!-- Row 6: Go-Live & Deploy -->
+      <div class="gantt-row">
+        <div class="gantt-label">6. Go-Live &amp; Deploy</div>
+        <div class="gantt-timeline-container">
+          <div class="gantt-bar" style="left: 88.89%; width: 11.11%; background: #64748b;">Week 9</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── LAYOUT GRID ── -->
+  <div class="layout-grid">
+    
+    <!-- LEFT COLUMN: TASK LIST -->
+    <div>
+      <div class="section-header">
+        <h2>รายละเอียดงาน (Task Breakdown)</h2>
+      </div>
+
+      <div class="card" style="padding: 16px;">
+        <div class="filters" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="filter-btn active" onclick="filterTasks('all')">ทั้งหมด (12)</button>
+            <button class="filter-btn" onclick="filterTasks('dev')">Development (6)</button>
+            <button class="filter-btn" onclick="filterTasks('test')">Testing (2)</button>
+            <button class="filter-btn" onclick="filterTasks('ops')">DevOps/Deploy (3)</button>
+            <button class="filter-btn" onclick="filterTasks('mgmt')">Management (1)</button>
+          </div>
+          <button class="btn" onclick="exportToJiraCSV()" style="background: #0052cc; color: #fff; border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; border: none; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; transition: background 0.15s ease;">
+            <svg style="width: 12px; height: 12px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+            📥 Export Jira CSV
+          </button>
+        </div>
+
+        <table class="task-table" id="taskTable">
+          <thead>
+            <tr>
+              <th style="width: 8%;">ID</th>
+              <th style="width: 45%;">รายละเอียดงาน / Task Name</th>
+              <th style="width: 15%;">ประเภท / Type</th>
+              <th style="width: 17%;">ระยะเวลา (Man-Days)</th>
+              <th style="width: 15%;">สัดส่วน</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- Task 1.1a -->
+            <tr data-cat="ops" onclick="toggleSubtasks('sub-1.1a', this)" style="cursor: pointer;">
+              <td>1.1a</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                Prepare Env, Library, Docker &amp; POC Kafka
+              </td>
+              <td><span class="badge badge-ops">DevOps</span></td>
+              <td style="font-weight: 700; text-align: center;">5 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">6.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 6.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-1.1a" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1a-1: Prepare Kafka cluster connection parameters &amp; credentials</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1a-2: Setup Docker Compose environment for local Kafka testing</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1a-3: Install &amp; configure Kafka client library into CCMS repository</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1a-4: Develop simple Producer/Consumer POC script to verify connectivity</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 1.1a-5: Define message schema (JSON/Avro) and model classes in CCMS</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 1.1b -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-1.1b', this)" style="cursor: pointer;">
+              <td>1.1b</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                GET message &amp; logic block/unblock card
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">5 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">6.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 6.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-1.1b" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1b-1: Implement Kafka Consumer listener for incoming block/unblock requests</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1b-2: Implement request message parser and validation logic</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.1b-3: Implement card status lookup logic in CCMS DB</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 1.1b-4: Implement logic to update card block/unblock status in CCMS database</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 1.2 -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-1.2', this)" style="cursor: pointer;">
+              <td>1.2</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                PUT message response back to Kafka
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">5 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">6.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 6.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-1.2" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.2-1: Design response message schema (JSON/Avro) for confirmation</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.2-2: Implement Kafka Producer utility for sending response messages</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 1.2-3: Implement confirmation message building logic</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 1.2-4: Integrate response producer into the main block/unblock processor</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 2.1 -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-2.1', this)" style="cursor: pointer;">
+              <td>2.1</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                New Interface IIP &rarr; Factable Get List account by cisid
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">10 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">13.3%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 13.3%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-2.1" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.1-1: Study IIP endpoint specifications and network mapping</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.1-2: Setup API Client interface and authentication (SSL handshake, certificates)</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.1-3: Develop request/response DTO classes for Get List Account</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.1-4: Implement IIP calling service with timeout configurations</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 2.1-5: Write unit tests and mockup tests for account retrieval</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 2.2 -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-2.2', this)" style="cursor: pointer;">
+              <td>2.2</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                New Interface IIP &rarr; Factable Get customer tier by cisid
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">10 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">13.3%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 13.3%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-2.2" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.2-1: Study IIP customer tier endpoint specifications</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.2-2: Develop request/response DTO classes for Get Customer Tier</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.2-3: Implement IIP calling service for Customer Tier retrieval</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 2.2-4: Implement local caching logic for customer tiers (if needed)</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 2.2-5: Write unit tests and mockup tests for customer tier</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 3.1 -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-3.1', this)" style="cursor: pointer;">
+              <td>3.1</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                Implement logic เพิ่มลดวงเงิน &amp; update database
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">10 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">13.3%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 13.3%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-3.1" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.1-1: Design DB schema adjustments or new tables for credit limit log</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.1-2: Develop credit limit logic based on customer tier and rules</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.1-3: Implement database update queries &amp; transaction management</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.1-4: Implement audit log logging for credit limit changes</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 3.1-5: Conduct developer integration testing (SIT prep)</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 3.2 -->
+            <tr data-cat="dev" onclick="toggleSubtasks('sub-3.2', this)" style="cursor: pointer;">
+              <td>3.2</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                Exception handler (retry, reconnect, reconcile)
+              </td>
+              <td><span class="badge badge-dev">Development</span></td>
+              <td style="font-weight: 700; text-align: center;">5 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">6.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 6.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-3.2" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.2-1: Implement retry logic using Spring Retry / Resilience4j for Kafka and IIP</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 3.2-2: Implement Kafka consumer auto-reconnection and Dead Letter Queue (DLQ) routing</span><span style="font-weight: 600; color: #0284c7;">1.5 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 3.2-3: Develop end-of-day reconciliation script (Kafka vs DB)</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 4.1 -->
+            <tr data-cat="ops" onclick="toggleSubtasks('sub-4.1', this)" style="cursor: pointer;">
+              <td>4.1</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                New Pipeline Factory
+              </td>
+              <td><span class="badge badge-ops">DevOps</span></td>
+              <td style="font-weight: 700; text-align: center;">2 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">2.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 2.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-4.1" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 4.1-1: Create Jenkinsfile/GitLab CI configurations for Kafka module build</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 4.1-2: Setup Docker image build pipeline and push to container registry</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 4.2 -->
+            <tr data-cat="test" onclick="toggleSubtasks('sub-4.2', this)" style="cursor: pointer;">
+              <td>4.2</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                NFT - app testing
+              </td>
+              <td><span class="badge badge-test">Testing</span></td>
+              <td style="font-weight: 700; text-align: center;">3 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">4.0%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 4.0%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-4.2" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 4.2-1: Design load test scripts for Kafka consumer throughput testing</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 4.2-2: Execute performance load testing and memory leak checks</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 4.2-3: Conduct failover testing (broker down, db disconnect)</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 4.3 -->
+            <tr data-cat="ops" onclick="toggleSubtasks('sub-4.3', this)" style="cursor: pointer;">
+              <td>4.3</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                Change &amp; Deploy execution
+              </td>
+              <td><span class="badge badge-ops">DevOps</span></td>
+              <td style="font-weight: 700; text-align: center;">2 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">2.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 2.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-4.3" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 4.3-1: Prepare installation scripts and deployment checklist</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 4.3-2: Support deployment in UAT and production environments</span><span style="font-weight: 600; color: #0284c7;">1.0 md</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 5.1 -->
+            <tr data-cat="mgmt" onclick="toggleSubtasks('sub-5.1', this)" style="cursor: pointer;">
+              <td>5.1</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                RA &amp; PM Support
+              </td>
+              <td><span class="badge badge-mgmt">Management</span></td>
+              <td style="font-weight: 700; text-align: center;">5 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">6.7%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 6.7%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-5.1" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 5.1-1: Requirements analysis &amp; business alignment meetings</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 5.1-2: Project management, status reports &amp; timeline tracking</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+
+            <!-- Task 5.2 -->
+            <tr data-cat="test" onclick="toggleSubtasks('sub-5.2', this)" style="cursor: pointer;">
+              <td>5.2</td>
+              <td style="font-weight: 500;">
+                <span class="toggle-icon" style="display:inline-block; transition: transform 0.2s ease; margin-right: 6px; font-size: 10px; color: #64748b;">&#9654;</span>
+                Test Team / Performance Test (PT)
+              </td>
+              <td><span class="badge badge-test">Testing</span></td>
+              <td style="font-weight: 700; text-align: center;">13 mds</td>
+              <td>
+                <span style="font-size: 11px; color: #64748b;">17.3%</span>
+                <span class="bar-track"><span class="bar-fill" style="width: 17.3%"></span></span>
+              </td>
+            </tr>
+            <tr id="sub-5.2" class="subtask-row" style="display: none; background: #f8fafc;">
+              <td></td>
+              <td colspan="4" style="padding: 12px 24px;">
+                <div style="display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; color: #475569;">
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 5.2-1: Prepare test cases &amp; test scripts (SIT/PT)</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 5.2-2: Execute System Integration Testing (SIT) &amp; record bugs</span><span style="font-weight: 600; color: #0284c7;">5.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;"><span>• 5.2-3: Execute Performance Testing (PT) &amp; verification</span><span style="font-weight: 600; color: #0284c7;">3.0 mds</span></div>
+                  <div style="display: flex; justify-content: space-between; padding-bottom: 4px;"><span>• 5.2-4: UAT support &amp; sign-off report preparation</span><span style="font-weight: 600; color: #0284c7;">2.0 mds</span></div>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr style="background: #f8fafc; font-weight: 800; border-top: 2px solid #cbd5e1;">
+              <td></td>
+              <td>รวมกำลังคนทั้งหมด / Total Effort</td>
+              <td></td>
+              <td style="text-align: center; color: #0ea5e9; font-size: 16px;">75 mds</td>
+              <td>100.0%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: STATS CHART & SUMMARY -->
+    <div>
+      <div class="section-header">
+        <h2>สัดส่วนงาน (Distribution)</h2>
+      </div>
+
+      <div class="card">
+        <div class="chart-container">
+          <!-- SVG Pie/Donut Chart -->
+          <svg width="200" height="200" viewBox="0 0 200 200">
+            <!-- Center Text & Arc Segments -->
+            <circle cx="100" cy="100" r="70" fill="transparent" stroke="#f1f5f9" stroke-width="24"/>
+            
+            <!-- Dev (Cyan): 60.0% -> stroke-dasharray="263.9 439.8" -->
+            <circle cx="100" cy="100" r="70" fill="transparent" stroke="#0ea5e9" stroke-width="24"
+                    stroke-dasharray="263.9 439.8" stroke-dashoffset="0" transform="rotate(-90 100 100)"/>
+            
+            <!-- Test (Green): 21.33% -> stroke-dasharray="93.8 439.8" -->
+            <circle cx="100" cy="100" r="70" fill="transparent" stroke="#10b981" stroke-width="24"
+                    stroke-dasharray="93.8 439.8" stroke-dashoffset="-263.9" transform="rotate(-90 100 100)"/>
+            
+            <!-- DevOps (Amber): 12.0% -> stroke-dasharray="52.8 439.8" -->
+            <circle cx="100" cy="100" r="70" fill="transparent" stroke="#f59e0b" stroke-width="24"
+                    stroke-dasharray="52.8 439.8" stroke-dashoffset="-357.7" transform="rotate(-90 100 100)"/>
+                    
+            <!-- Mgmt (Violet): 6.67% -> stroke-dasharray="29.3 439.8" -->
+            <circle cx="100" cy="100" r="70" fill="transparent" stroke="#8b5cf6" stroke-width="24"
+                    stroke-dasharray="29.3 439.8" stroke-dashoffset="-410.5" transform="rotate(-90 100 100)"/>
+            
+            <!-- Center Text -->
+            <text x="100" y="96" text-anchor="middle" font-family="'Inter', sans-serif" font-weight="900" font-size="28" fill="#0f172a">75</text>
+            <text x="100" y="116" text-anchor="middle" font-family="'Sarabun', sans-serif" font-weight="600" font-size="11" fill="#64748b" letter-spacing="1">MAN-DAYS</text>
+          </svg>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; background: #0ea5e9; border-radius: 3px; display: inline-block;"></span>
+              <span style="color: #475569;">Development</span>
+            </div>
+            <span style="font-weight: 700; color: #0f172a;">45 Days (60.0%)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; background: #10b981; border-radius: 3px; display: inline-block;"></span>
+              <span style="color: #475569;">QA &amp; Test Team</span>
+            </div>
+            <span style="font-weight: 700; color: #0f172a;">16 Days (21.3%)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; background: #f59e0b; border-radius: 3px; display: inline-block;"></span>
+              <span style="color: #475569;">DevOps &amp; Infra</span>
+            </div>
+            <span style="font-weight: 700; color: #0f172a;">9 Days (12.0%)</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="width: 12px; height: 12px; background: #8b5cf6; border-radius: 3px; display: inline-block;"></span>
+              <span style="color: #475569;">RA &amp; PM</span>
+            </div>
+            <span style="font-weight: 700; color: #0f172a;">5 Days (6.7%)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>ข้อมูลเชื่อมโยง (References)</h2>
+      </div>
+
+      <div class="card" style="padding: 16px; font-size: 13px; color: #475569; line-height: 1.6;">
+        <p style="margin-bottom: 12px; font-weight: 600; color: #0f172a;">ระบบที่เกี่ยวข้อง:</p>
+        <ul style="margin-left: 20px; display: flex; flex-direction: column; gap: 6px;">
+          <li><strong>CCMS Client</strong> (ยังไม่เคยเชื่อมต่อ Kafka)</li>
+          <li><strong>Apache Kafka Cluster</strong> (Message Queue / Event Streaming)</li>
+          <li><strong>IIP Interface</strong> (Factable Get List Account &amp; Customer Tier)</li>
+          <li><strong>CCMS DB</strong> (จัดเก็บสถานะบัตรและวงเงินใหม่)</li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <div class="footer">
+    CCMS Support System &bull; Y26W02_CRPDISABLE &bull; จัดทำขึ้นสำหรับ KasikornBank
+  </div>
+
+</div>
+
+<script>
+function filterTasks(category) {
+  // Update filter buttons active status
+  const btns = document.querySelectorAll('.filter-btn');
+  btns.forEach(btn => btn.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  // Filter table rows
+  const rows = document.querySelectorAll('#taskTable tbody tr');
+  rows.forEach(row => {
+    if (category === 'all') {
+      // Show main rows, keep subrows hidden
+      if (!row.classList.contains('subtask-row')) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+      // Reset rotation of toggle icons
+      const icons = document.querySelectorAll('.toggle-icon');
+      icons.forEach(icon => icon.style.transform = 'rotate(0deg)');
+      const parentRows = document.querySelectorAll('.parent-row');
+      parentRows.forEach(pr => pr.classList.remove('expanded'));
+    } else {
+      const rowCat = row.getAttribute('data-cat');
+      if (rowCat === category && !row.classList.contains('subtask-row')) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    }
+  });
+}
+
+function toggleSubtasks(subrowId, parentEl) {
+  const subrow = document.getElementById(subrowId);
+  const icon = parentEl.querySelector('.toggle-icon');
+  
+  if (subrow.style.display === 'none') {
+    subrow.style.display = 'table-row';
+    icon.style.transform = 'rotate(90deg)';
+    parentEl.classList.add('expanded');
+  } else {
+    subrow.style.display = 'none';
+    icon.style.transform = 'rotate(0deg)';
+    parentEl.classList.remove('expanded');
+  }
+}
+
+function exportToJiraCSV() {
+  const tasks = [
+    // 1.1a subtasks
+    { id: "1.1a-1", parent: "1.1a", summary: "Prepare Kafka cluster connection parameters & credentials", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1a" },
+    { id: "1.1a-2", parent: "1.1a", summary: "Setup Docker Compose environment for local Kafka testing", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1a" },
+    { id: "1.1a-3", parent: "1.1a", summary: "Install & configure Kafka client library into CCMS repository", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1a" },
+    { id: "1.1a-4", parent: "1.1a", summary: "Develop simple Producer/Consumer POC script to verify connectivity", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1a" },
+    { id: "1.1a-5", parent: "1.1a", summary: "Define message schema (JSON/Avro) and model classes in CCMS", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1a" },
+    
+    // 1.1b subtasks
+    { id: "1.1b-1", parent: "1.1b", summary: "Implement Kafka Consumer listener for incoming block/unblock requests", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 1.1b" },
+    { id: "1.1b-2", parent: "1.1b", summary: "Implement request message parser and validation logic", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1b" },
+    { id: "1.1b-3", parent: "1.1b", summary: "Implement card status lookup logic in CCMS DB", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.1b" },
+    { id: "1.1b-4", parent: "1.1b", summary: "Implement logic to update card block/unblock status in CCMS database", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 1.1b" },
+    
+    // 1.2 subtasks
+    { id: "1.2-1", parent: "1.2", summary: "Design response message schema (JSON/Avro) for confirmation", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.2" },
+    { id: "1.2-2", parent: "1.2", summary: "Implement Kafka Producer utility for sending response messages", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 1.2" },
+    { id: "1.2-3", parent: "1.2", summary: "Implement confirmation message building logic", estimate: "1d", type: "Sub-task", desc: "Subtask of 1.2" },
+    { id: "1.2-4", parent: "1.2", summary: "Integrate response producer into the main block/unblock processor", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 1.2" },
+    
+    // 2.1 subtasks
+    { id: "2.1-1", parent: "2.1", summary: "Study IIP endpoint specifications and network mapping", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 2.1" },
+    { id: "2.1-2", parent: "2.1", summary: "Setup API Client interface and authentication (SSL handshake, certificates)", estimate: "2d", type: "Sub-task", desc: "Subtask of 2.1" },
+    { id: "2.1-3", parent: "2.1", summary: "Develop request/response DTO classes for Get List Account", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 2.1" },
+    { id: "2.1-4", parent: "2.1", summary: "Implement IIP calling service with timeout configurations", estimate: "2d", type: "Sub-task", desc: "Subtask of 2.1" },
+    { id: "2.1-5", parent: "2.1", summary: "Write unit tests and mockup tests for account retrieval", estimate: "3d", type: "Sub-task", desc: "Subtask of 2.1" },
+    
+    // 2.2 subtasks
+    { id: "2.2-1", parent: "2.2", summary: "Study IIP customer tier endpoint specifications", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 2.2" },
+    { id: "2.2-2", parent: "2.2", summary: "Develop request/response DTO classes for Get Customer Tier", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 2.2" },
+    { id: "2.2-3", parent: "2.2", summary: "Implement IIP calling service for Customer Tier retrieval", estimate: "2d", type: "Sub-task", desc: "Subtask of 2.2" },
+    { id: "2.2-4", parent: "2.2", summary: "Implement local caching logic for customer tiers (if needed)", estimate: "2d", type: "Sub-task", desc: "Subtask of 2.2" },
+    { id: "2.2-5", parent: "2.2", summary: "Write unit tests and mockup tests for customer tier", estimate: "3d", type: "Sub-task", desc: "Subtask of 2.2" },
+    
+    // 3.1 subtasks
+    { id: "3.1-1", parent: "3.1", summary: "Design DB schema adjustments or new tables for credit limit log", estimate: "2d", type: "Sub-task", desc: "Subtask of 3.1" },
+    { id: "3.1-2", parent: "3.1", summary: "Develop credit limit logic based on customer tier and rules", estimate: "3d", type: "Sub-task", desc: "Subtask of 3.1" },
+    { id: "3.1-3", parent: "3.1", summary: "Implement database update queries & transaction management", estimate: "2d", type: "Sub-task", desc: "Subtask of 3.1" },
+    { id: "3.1-4", parent: "3.1", summary: "Implement audit log logging for credit limit changes", estimate: "1d", type: "Sub-task", desc: "Subtask of 3.1" },
+    { id: "3.1-5", parent: "3.1", summary: "Conduct developer integration testing (SIT prep)", estimate: "2d", type: "Sub-task", desc: "Subtask of 3.1" },
+    
+    // 3.2 subtasks
+    { id: "3.2-1", parent: "3.2", summary: "Implement retry logic using Spring Retry / Resilience4j for Kafka and IIP", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 3.2" },
+    { id: "3.2-2", parent: "3.2", summary: "Implement Kafka consumer auto-reconnection and Dead Letter Queue (DLQ) routing", estimate: "1.5d", type: "Sub-task", desc: "Subtask of 3.2" },
+    { id: "3.2-3", parent: "3.2", summary: "Develop end-of-day reconciliation script (Kafka vs DB)", estimate: "2d", type: "Sub-task", desc: "Subtask of 3.2" },
+    
+    // 4.1 subtasks
+    { id: "4.1-1", parent: "4.1", summary: "Create Jenkinsfile/GitLab CI configurations for Kafka module build", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.1" },
+    { id: "4.1-2", parent: "4.1", summary: "Setup Docker image build pipeline and push to container registry", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.1" },
+    
+    // 4.2 subtasks
+    { id: "4.2-1", parent: "4.2", summary: "Design load test scripts for Kafka consumer throughput testing", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.2" },
+    { id: "4.2-2", parent: "4.2", summary: "Execute performance load testing and memory leak checks", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.2" },
+    { id: "4.2-3", parent: "4.2", summary: "Conduct failover testing (broker down, db disconnect)", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.2" },
+    
+    // 4.3 subtasks
+    { id: "4.3-1", parent: "4.3", summary: "Prepare installation scripts and deployment checklist", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.3" },
+    { id: "4.3-2", parent: "4.3", summary: "Support deployment in UAT and production environments", estimate: "1d", type: "Sub-task", desc: "Subtask of 4.3" },
+    
+    // 5.1 subtasks
+    { id: "5.1-1", parent: "5.1", summary: "Requirements analysis & business alignment meetings", estimate: "2d", type: "Sub-task", desc: "Subtask of 5.1" },
+    { id: "5.1-2", parent: "5.1", summary: "Project management, status reports & timeline tracking", estimate: "3d", type: "Sub-task", desc: "Subtask of 5.1" },
+    
+    // 5.2 subtasks
+    { id: "5.2-1", parent: "5.2", summary: "Prepare test cases & test scripts (SIT/PT)", estimate: "3d", type: "Sub-task", desc: "Subtask of 5.2" },
+    { id: "5.2-2", parent: "5.2", summary: "Execute System Integration Testing (SIT) & record bugs", estimate: "5d", type: "Sub-task", desc: "Subtask of 5.2" },
+    { id: "5.2-3", parent: "5.2", summary: "Execute Performance Testing (PT) & verification", estimate: "3d", type: "Sub-task", desc: "Subtask of 5.2" },
+    { id: "5.2-4", parent: "5.2", summary: "UAT support & sign-off report preparation", estimate: "2d", type: "Sub-task", desc: "Subtask of 5.2" }
+  ];
+
+  let csvContent = "\uFEFF"; // UTF-8 BOM for Excel/Jira compatibility
+  csvContent += "Summary,Description,Issue Type,Original Estimate,Priority,Project Key,Component\n";
+
+  tasks.forEach(task => {
+    // Escape double quotes in CSV fields
+    const summary = `"[Y26W02] ${task.id} - ${task.summary.replace(/"/g, '""')}"`;
+    const desc = `"${task.desc.replace(/"/g, '""')}"`;
+    const issueType = `"${task.type}"`;
+    const estimate = `"${task.estimate}"`;
+    const priority = `"Medium"`;
+    const projectKey = `"CCMS"`; // Custom Project Key
+    const component = `"Kafka Integration"`;
+
+    csvContent += `${summary},${desc},${issueType},${estimate},${priority},${projectKey},${component}\n`;
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.setAttribute("href", url);
+  link.setAttribute("download", "jira_import_Y26W02_CRPDISABLE_detailed.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+</script>
+</body>
+</html>

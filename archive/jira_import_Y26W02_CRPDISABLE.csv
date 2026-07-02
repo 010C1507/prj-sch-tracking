@@ -1,0 +1,13 @@
+﻿Summary,Description,Issue Type,Original Estimate,Priority,Project Key,Component
+"[Y26W02] Prepare Env, Library, Docker & POC Kafka","CCMS Kafka connection preparation, env, library, docker images, and POC","Task","5d","Medium","CCMS","Kafka Integration"
+"[Y26W02] GET message & logic block/unblock card","GET message and handle logic for block/unblock card","Task","5d","Medium","CCMS","Kafka Integration"
+"[Y26W02] PUT message response back to Kafka","PUT message response back","Task","5d","Medium","CCMS","Kafka Integration"
+"[Y26W02] New Interface IIP -> Factable Get List account by cisid","New interface IIP -> Factable Get List account by cisid","Task","10d","Medium","CCMS","Kafka Integration"
+"[Y26W02] New Interface IIP -> Factable Get customer tier by cisid","New interface IIP -> Factable Get customer tier by cisid","Task","10d","Medium","CCMS","Kafka Integration"
+"[Y26W02] Implement logic เพิ่มลดวงเงิน & update database","Implement logic to increase/decrease credit limit and update DB","Task","10d","Medium","CCMS","Kafka Integration"
+"[Y26W02] Exception handler (retry, reconnect, reconcile)","Exception handler (retry, reconnect reconcile)","Task","5d","Medium","CCMS","Kafka Integration"
+"[Y26W02] New Pipeline Factory","New pipeline factory","Task","2d","Medium","CCMS","Kafka Integration"
+"[Y26W02] NFT - app testing","Non-functional testing for the app","Task","3d","Medium","CCMS","Kafka Integration"
+"[Y26W02] Change & Deploy execution","Change & deploy","Task","2d","Medium","CCMS","Kafka Integration"
+"[Y26W02] RA & PM Support","RA & PM support","Task","5d","Medium","CCMS","Kafka Integration"
+"[Y26W02] Test Team / Performance Test (PT)","Test Team/PT support","Task","13d","Medium","CCMS","Kafka Integration"

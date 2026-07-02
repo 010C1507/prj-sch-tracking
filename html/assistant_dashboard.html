@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secretary Assistant Dashboard</title>
+    <!-- Google Fonts: Inter & Sarabun -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-dark: #0b0f19;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1f2937;
+            --accent-emerald: #10b981;
+            --accent-emerald-hover: #059669;
+            --accent-sky: #0ea5e9;
+            --accent-sky-hover: #0284c7;
+            --text-main: #f3f4f6;
+            --text-sub: #9ca3af;
+            --border-color: #374151;
+            --card-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Sarabun', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        /* Container */
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        /* Header Card */
+        header {
+            background: linear-gradient(135deg, var(--bg-secondary) 0%, #1e1b4b 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent-emerald) 0%, var(--accent-sky) 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .header-title h1 {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(to right, #ffffff, #93c5fd);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--accent-emerald);
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-emerald);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-emerald);
+            animation: pulse-dot 2s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        /* Stats Banners */
+        .stats-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background: rgba(31, 41, 55, 0.5);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .stat-card i {
+            font-size: 18px;
+        }
+
+        .stat-card.blue i { color: var(--accent-sky); }
+        .stat-card.emerald i { color: var(--accent-emerald); }
+        .stat-card.yellow i { color: #f59e0b; }
+
+        .stat-value {
+            font-weight: 700;
+            font-size: 16px;
+            color: white;
+        }
+
+        /* Navigation Tabs */
+        .tabs-nav {
+            display: flex;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            padding: 10px 20px;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            color: var(--accent-emerald);
+            background: rgba(16, 185, 129, 0.1);
+            border-bottom: 2px solid var(--accent-emerald);
+            border-radius: 8px 8px 0 0;
+        }
+
+        /* Content Sections */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Dashboard Overview Grid */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .overview-grid { grid-template-columns: 1fr; }
+        }
+
+        /* Panels and Cards */
+        .panel {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .panel-title {
+            font-size: 16px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+        }
+
+        .panel-title i {
+            font-size: 18px;
+        }
+
+        /* Buttons */
+        .btn {
+            background-color: var(--accent-emerald);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:hover {
+            background-color: var(--accent-emerald-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-sky {
+            background-color: var(--accent-sky);
+        }
+
+        .btn-sky:hover {
+            background-color: var(--accent-sky-hover);
+        }
+
+        .btn-secondary {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+        }
+
+        .btn-secondary:hover {
+            background-color: #374151;
+        }
+
+        /* Event Timeline */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            position: relative;
+            padding-left: 12px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 3px;
+            top: 6px;
+            bottom: 6px;
+            width: 2px;
+            background-color: var(--border-color);
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-sky);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-sky);
+        }
+
+        .timeline-item.today::before {
+            background-color: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+        }
+
+        .timeline-content {
+            font-size: 14px;
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        .timeline-empty {
+            color: var(--text-sub);
+            font-size: 13.5px;
+            font-style: italic;
+            padding: 10px 0;
+        }
+
+        /* Task Boards/Cards */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-card {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: var(--transition-smooth);
+        }
+
+        .task-card:hover {
+            transform: translateX(4px);
+            border-color: rgba(255,255,255,0.15);
+        }
+
+        .task-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .task-checkbox-container {
+            display: flex;
+            align-items: center;
+            margin-top: 3px;
+        }
+
+        .task-checkbox {
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--text-sub);
+            border-radius: 4px;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .task-checkbox:checked {
+            background-color: var(--accent-emerald);
+            border-color: var(--accent-emerald);
+        }
+
+        .task-checkbox:checked::after {
+            content: "\f00c";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            color: white;
+            font-size: 10px;
+        }
+
+        .task-text {
+            font-size: 14px;
+            line-height: 1.5;
+            color: var(--text-main);
+            word-break: break-word;
+            transition: var(--transition-smooth);
+        }
+
+        .task-checkbox:checked + .task-text {
+            text-decoration: line-through;
+            color: var(--text-sub);
+        }
+
+        .task-notes {
+            margin-left: 30px;
+            border-left: 2px solid rgba(255,255,255,0.05);
+            padding-left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .subnote-line {
+            font-size: 12.5px;
+            color: var(--text-sub);
+            line-height: 1.4;
+        }
+
+        .md-image-placeholder {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11.5px;
+            color: var(--accent-sky);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .md-link {
+            color: var(--accent-sky);
+            text-decoration: none;
+        }
+        .md-link:hover {
+            text-decoration: underline;
+        }
+
+        /* 3-Column Task Board (Task Tab) */
+        .board-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .board-grid { grid-template-columns: 1fr; }
+        }
+
+        .board-column {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 500px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .column-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .column-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .column-badge {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .board-column.todo .column-title { color: #f87171; }
+        .board-column.progress .column-title { color: #fbbf24; }
+        .board-column.completed .column-title { color: #34d399; }
+
+        /* Schedule Tables */
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 13.5px;
+        }
+
+        th {
+            background-color: var(--bg-tertiary);
+            color: white;
+            font-weight: 700;
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .badge-status {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .badge-status.success {
+            background-color: rgba(16, 185, 129, 0.15);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-status.pending {
+            background-color: rgba(245, 158, 11, 0.15);
+            color: #fbbf24;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .badge-status.danger {
+            background-color: rgba(239, 68, 68, 0.15);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Inbox Markdown Pad */
+        .inbox-textarea {
+            width: 100%;
+            min-height: 350px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 18px;
+            color: white;
+            font-family: 'SF Mono', Consolas, monospace;
+            font-size: 13.5px;
+            line-height: 1.6;
+            resize: vertical;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        .inbox-textarea:focus {
+            border-color: var(--accent-emerald);
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.2);
+        }
+
+        /* Help Box */
+        .help-box {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.08) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .help-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .help-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .help-list li {
+            position: relative;
+            padding-left: 18px;
+        }
+
+        .help-list li::before {
+            content: "\f00c";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            left: 0;
+            color: var(--accent-sky);
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: var(--card-shadow);
+            animation: modalSlide 0.3s ease;
+            overflow: hidden;
+        }
+
+        @keyframes modalSlide {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            padding: 18px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--bg-tertiary);
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: var(--text-sub);
+            font-size: 18px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .close-modal:hover {
+            color: white;
+        }
+
+        .modal-body {
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-sub);
+        }
+
+        input[type="text"], input[type="date"], input[type="time"], select {
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: white;
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        input[type="text"]:focus, select:focus {
+            border-color: var(--accent-emerald);
+        }
+
+        .checkbox-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13.5px;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .modal-footer {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            background-color: var(--bg-tertiary);
+        }
+
+        /* Toast Notifications */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: -300px;
+            background-color: var(--bg-secondary);
+            border-left: 4px solid var(--accent-emerald);
+            border-top: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+            border-bottom: 1px solid var(--border-color);
+            border-radius: 4px 8px 8px 4px;
+            padding: 16px 20px;
+            color: white;
+            box-shadow: var(--card-shadow);
+            z-index: 1000;
+            transition: right 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13.5px;
+        }
+
+        .toast.active {
+            right: 24px;
+        }
+
+        .toast i {
+            color: var(--accent-emerald);
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <!-- ── HEADER ── -->
+    <header>
+        <div class="header-left">
+            <div class="header-logo">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="header-title">
+                <h1>🏛️ เลขาส่วนตัว (Secretary Assistant)</h1>
+                <div class="header-status">
+                    <div class="status-dot"></div>
+                    <span id="header-date">วันพฤหัสบดีที่ 25 มิถุนายน 2026</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="stats-container">
+            <div class="stat-card blue">
+                <i class="fa-regular fa-calendar-check"></i>
+                <div>
+                    <div>นัดหมายวันนี้</div>
+                    <div class="stat-value" id="stat-today-events">0</div>
+                </div>
+            </div>
+            <div class="stat-card yellow">
+                <i class="fa-solid fa-list-check"></i>
+                <div>
+                    <div>งานที่ต้องทำ</div>
+                    <div class="stat-value" id="stat-todo-tasks">0</div>
+                </div>
+            </div>
+            <div class="stat-card emerald">
+                <i class="fa-solid fa-circle-check"></i>
+                <div>
+                    <div>เสร็จสิ้นแล้ว</div>
+                    <div class="stat-value" id="stat-completed-tasks">0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── NAVIGATION TABS ── -->
+    <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('tab-overview')">
+            <i class="fa-solid fa-chart-line"></i> แดชบอร์ดหลัก (Dashboard)
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-tasks')">
+            <i class="fa-solid fa-list-check"></i> รายการงาน (Tasks Board)
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-schedule')">
+            <i class="fa-solid fa-calendar-days"></i> นัดหมายทั้งหมด (Schedule)
+        </button>
+        <button class="tab-btn" onclick="switchTab('tab-inbox')">
+            <i class="fa-solid fa-inbox"></i> กล่องบันทึกด่วน (Inbox)
+        </button>
+    </nav>
+
+    <!-- ── TAB CONTENT: OVERVIEW ── -->
+    <div id="tab-overview" class="tab-content active">
+        <div class="overview-grid">
+            <!-- Left Column: Events -->
+            <div>
+                <!-- Today's Events -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-bell" style="color: #f87171;"></i>
+                            <span>นัดหมายวันนี้ (Today's Events)</span>
+                        </div>
+                    </div>
+                    <div class="timeline" id="today-events-container">
+                        <!-- Events loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Upcoming Events -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-calendar-day" style="color: var(--accent-sky);"></i>
+                            <span>นัดหมายที่กำลังจะมาถึง (Upcoming Events)</span>
+                        </div>
+                        <button class="btn btn-sky" onclick="openModal('event-modal')">
+                            <i class="fa-solid fa-plus"></i> เพิ่มการนัดหมาย
+                        </button>
+                    </div>
+                    <div class="timeline" id="upcoming-events-container">
+                        <!-- Events loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Priority Tasks & Quick Notes -->
+            <div>
+                <!-- High Priority Tasks -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-circle-exclamation" style="color: #fbbf24;"></i>
+                            <span>งานด่วน / สำคัญสูง (High Priority Tasks)</span>
+                        </div>
+                        <button class="btn" onclick="openModal('task-modal', true)">
+                            <i class="fa-solid fa-plus"></i> เพิ่มงานด่วน
+                        </button>
+                    </div>
+                    <div class="task-list" id="priority-tasks-container">
+                        <!-- Tasks loaded dynamically -->
+                    </div>
+                </div>
+
+                <!-- Quick Inbox -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-pencil" style="color: var(--accent-emerald);"></i>
+                            <span>บันทึกด่วนไปยัง Inbox</span>
+                        </div>
+                    </div>
+                    <textarea class="inbox-textarea" id="overview-inbox-input" style="min-height: 120px;" placeholder="พิมพ์บันทึกหรือไอเดียด่วนที่นี่..."></textarea>
+                    <button class="btn" onclick="saveQuickInbox()">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อความ
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB CONTENT: TASKS BOARD ── -->
+    <div id="tab-tasks" class="tab-content">
+        <div class="panel" style="margin-bottom: 20px; padding: 14px 24px; flex-direction: row; justify-content: space-between; align-items: center;">
+            <span style="font-weight: 700; font-size: 15px; color: white;">บอร์ดติดตามสถานะของงาน</span>
+            <button class="btn" onclick="openModal('task-modal', false)">
+                <i class="fa-solid fa-plus"></i> เพิ่มงานใหม่
+            </button>
+        </div>
+        
+        <div class="board-grid">
+            <!-- Column 1: To Do -->
+            <div class="board-column todo">
+                <div class="column-header">
+                    <div class="column-title">
+                        <i class="fa-regular fa-circle-play"></i> งานที่ต้องทำ (To Do)
+                    </div>
+                    <span class="column-badge" id="badge-todo">0</span>
+                </div>
+                <div class="task-list" id="board-todo-container">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Column 2: In Progress -->
+            <div class="board-column progress">
+                <div class="column-header">
+                    <div class="column-title">
+                        <i class="fa-solid fa-spinner"></i> กำลังดำเนินการ (In Progress)
+                    </div>
+                    <span class="column-badge" id="badge-progress">0</span>
+                </div>
+                <div class="task-list" id="board-progress-container">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Column 3: Completed -->
+            <div class="board-column completed">
+                <div class="column-header">
+                    <div class="column-title">
+                        <i class="fa-regular fa-circle-check"></i> เสร็จสิ้นแล้ว (Completed)
+                    </div>
+                    <span class="column-badge" id="badge-completed">0</span>
+                </div>
+                <div class="task-list" id="board-completed-container">
+                    <!-- Loaded dynamically -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB CONTENT: SCHEDULE ── -->
+    <div id="tab-schedule" class="tab-content">
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-calendar-week" style="color: var(--accent-sky);"></i>
+                    <span>ตารางนัดหมายที่จะมาถึง (Upcoming Schedule)</span>
+                </div>
+                <button class="btn btn-sky" onclick="openModal('event-modal')">
+                    <i class="fa-solid fa-plus"></i> เพิ่มตารางนัดหมาย
+                </button>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>เวลา</th>
+                            <th>หัวข้อนัดหมาย / กิจกรรม</th>
+                            <th>สถานที่ / ลิงก์</th>
+                            <th>สถานะ</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="upcoming-schedule-table">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-clock-rotate-left" style="color: var(--text-sub);"></i>
+                    <span>ประวัตินัดหมายที่ผ่านมา (Past Appointments)</span>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>วันที่</th>
+                            <th>เวลา</th>
+                            <th>หัวข้อนัดหมาย / กิจกรรม</th>
+                            <th>สถานที่ / ลิงก์</th>
+                            <th>สถานะ</th>
+                            <th>หมายเหตุ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="past-schedule-table">
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TAB CONTENT: INBOX & ASSISTANT GUIDE ── -->
+    <div id="tab-inbox" class="tab-content">
+        <div class="overview-grid" style="grid-template-columns: 2fr 1fr;">
+            <!-- Inbox markdown editor -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-file-invoice" style="color: var(--accent-emerald);"></i>
+                        <span>กล่องจดบันทึกด่วน (Inbox.md)</span>
+                    </div>
+                    <button class="btn" onclick="saveFullInbox()">
+                        <i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล
+                    </button>
+                </div>
+                <textarea class="inbox-textarea" id="full-inbox-input" placeholder="จดบันทึกข้อความ ไอเดีย หรือข้อมูลดิบของคุณได้ที่นี่..."></textarea>
+            </div>
+
+            <!-- Assistant instructions manual -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-robot" style="color: var(--accent-sky);"></i>
+                        <span>วิธีสั่งงานเลขาส่วนตัว AI</span>
+                    </div>
+                </div>
+                <div class="help-box">
+                    <div class="help-title">
+                        <i class="fa-solid fa-keyboard"></i>
+                        <span>คุณสามารถพิมพ์สั่งเลขาฯ ได้ดังนี้:</span>
+                    </div>
+                    <ul class="help-list">
+                        <li><strong>บันทึกนัดหมายใหม่:</strong> พิมพ์บอกรายละเอียด เช่น <em>"นัดประชุมทีมพัฒนา พรุ่งนี้บ่าย 2 โมง"</em></li>
+                        <li><strong>เลื่อนหรือยกเลิกนัดหมาย:</strong> ระบุนัดหมาย <em>"เลื่อนนัดคุยเรื่องระบบ ไปเป็น วันศุกร์ 10 โมง"</em></li>
+                        <li><strong>เพิ่มงานด่วน:</strong> สั่งเพิ่ม Task <em>"ช่วยเพิ่มงานทำสไลด์นำเสนอ ส่งในจันทร์หน้า"</em></li>
+                        <li><strong>ฝากบันทึก:</strong> ฝากโน้ตด่วนไว้ในกล่อง Inbox แล้วบอกให้เลขาฯ ช่วยจัดระเบียบให้ภายหลัง</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ── MODAL: ADD TASK ── -->
+<div id="task-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title" id="task-modal-title">เพิ่มรายการสิ่งที่ต้องทำ</div>
+            <button class="close-modal" onclick="closeModal('task-modal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="task-input-text">ชื่องาน (Task Name)</label>
+                <input type="text" id="task-input-text" placeholder="ระบุงานที่ต้องการทำ เช่น ตรวจสอบวันหมดอายุ SSL Cert">
+            </div>
+            <div class="form-group" style="margin-top: 8px;">
+                <label class="checkbox-label">
+                    <input type="checkbox" id="task-input-priority" style="width: 16px; height: 16px; cursor: pointer;">
+                    <span>ทำเป็นงานด่วน (เพิ่มเข้าสู่ Dashboard ด่วนสำคัญสูง)</span>
+                </label>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('task-modal')">ยกเลิก</button>
+            <button class="btn" onclick="submitAddTask()">เพิ่มงาน</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── MODAL: ADD EVENT ── -->
+<div id="event-modal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">เพิ่มข้อมูลนัดหมายใหม่</div>
+            <button class="close-modal" onclick="closeModal('event-modal')">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="event-title">หัวข้อนัดหมาย / กิจกรรม</label>
+                <input type="text" id="event-title" placeholder="เช่น Checkpoint โครงการ CRP#2">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="event-date">วันที่นัดหมาย</label>
+                    <input type="text" id="event-date" placeholder="เช่น 25 มิ.ย. 2026">
+                </div>
+                <div class="form-group">
+                    <label for="event-time">เวลา</label>
+                    <input type="text" id="event-time" placeholder="เช่น 13:30 น. (หรือว่าง)">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="event-location">สถานที่ / ลิงก์</label>
+                    <input type="text" id="event-location" placeholder="เช่น Online / ห้องประชุม">
+                </div>
+                <div class="form-group">
+                    <label for="event-status">สถานะ</label>
+                    <select id="event-status">
+                        <option value="⏳ รอดำเนินการ">⏳ รอดำเนินการ</option>
+                        <option value="✅ สำเร็จ">✅ สำเร็จ</option>
+                        <option value="❌ ยกเลิก">❌ ยกเลิก</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="event-remarks">หมายเหตุ (Remarks)</label>
+                <input type="text" id="event-remarks" placeholder="เช่น ตามเรื่อง Kafka MQ">
+            </div>
+            <div class="form-group" style="margin-top: 8px;">
+                <label style="font-size: 12.5px; color: var(--text-sub);">แสดงผลบน Dashboard ในส่วน:</label>
+                <div style="display: flex; gap: 20px; margin-top: 4px;">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="event-today" style="width: 15px; height: 15px;">
+                        <span>นัดหมายวันนี้ (Today's Events)</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="event-upcoming" style="width: 15px; height: 15px;">
+                        <span>กำลังจะมาถึง</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="closeModal('event-modal')">ยกเลิก</button>
+            <button class="btn btn-sky" onclick="submitAddEvent()">บันทึกนัดหมาย</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── TOAST NOTIFICATION ── -->
+<div id="toast-notif" class="toast">
+    <i class="fa-solid fa-circle-check"></i>
+    <span id="toast-message">บันทึกข้อมูลเรียบร้อยแล้ว</span>
+</div>
+
+<script>
+    // State Store
+    let appData = null;
+
+    // Initialize Page
+    document.addEventListener("DOMContentLoaded", () => {
+        // Set dynamic date to match the active current time (June 25, 2026)
+        document.getElementById('header-date').innerText = 'วันพฤหัสบดีที่ 25 มิถุนายน 2026';
+        
+        // Fetch all data
+        fetchData();
+        
+        // Modal click outside to close
+        window.addEventListener('click', (e) => {
+            if (e.target.classList.contains('modal')) {
+                closeModal(e.target.id);
+            }
+        });
+    });
+
+    // Fetch Obsidian Data from local server
+    function fetchData() {
+        fetch('/api/assistant/data')
+            .then(res => res.json())
+            .then(data => {
+                appData = data;
+                renderDashboard();
+                renderTasksTab();
+                renderScheduleTab();
+                renderInboxTab();
+                showToast("ดึงข้อมูลล่าสุดจาก Obsidian สำเร็จ");
+            })
+            .catch(err => {
+                console.error("Error loading data:", err);
+                showToast("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้", "fa-circle-xmark", "#f87171");
+            });
+    }
+
+    // Tab switcher
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        
+        // Mark button active
+        const btn = Array.from(document.querySelectorAll('.tab-btn')).find(b => {
+            const clickAttr = b.getAttribute('onclick');
+            return clickAttr && clickAttr.includes(tabId);
+        });
+        if (btn) btn.classList.add('active');
+    }
+
+    // Markdown text formatter
+    function formatMarkdown(text) {
+        if (!text) return "";
+        let html = text;
+        
+        // Inline images ![[image.png]]
+        html = html.replace(/!\[\[(.*?)\]\]/g, '<span class="md-image-placeholder"><i class="fa-regular fa-image"></i> $1</span>');
+        
+        // Links [[link]] or [text](url)
+        html = html.replace(/\[\[(.*?)\]\]/g, '<a href="#" class="md-link">$1</a>');
+        html = html.replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank" class="md-link">$1</a>');
+        
+        // Bold
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+        // Italic
+        html = html.replace(/\*(.*?)\*/g, '<em>$1</em>');
+        
+        return html;
+    }
+
+    // --- RENDERING HANDLERS ---
+
+    function renderDashboard() {
+        const db = appData.dashboard.parsed;
+        
+        // Stats
+        document.getElementById('stat-today-events').innerText = db.today_events.length;
+        
+        const todoCount = appData.tasks.parsed.todo.length + appData.tasks.parsed.in_progress.length;
+        const completedCount = appData.tasks.parsed.completed.length;
+        document.getElementById('stat-todo-tasks').innerText = todoCount;
+        document.getElementById('stat-completed-tasks').innerText = completedCount;
+
+        // Today Events
+        const todayContainer = document.getElementById('today-events-container');
+        todayContainer.innerHTML = '';
+        if (db.today_events.length === 0) {
+            todayContainer.innerHTML = '<div class="timeline-empty">ไม่มีนัดหมายวันนี้</div>';
+        } else {
+            db.today_events.forEach(ev => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item today';
+                item.innerHTML = `<div class="timeline-content">${formatMarkdown(ev)}</div>`;
+                todayContainer.appendChild(item);
+            });
+        }
+
+        // Upcoming Events
+        const upcomingContainer = document.getElementById('upcoming-events-container');
+        upcomingContainer.innerHTML = '';
+        if (db.upcoming_events.length === 0) {
+            upcomingContainer.innerHTML = '<div class="timeline-empty">ไม่มีนัดหมายด่วนช่วงนี้</div>';
+        } else {
+            db.upcoming_events.forEach(ev => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item';
+                item.innerHTML = `<div class="timeline-content">${formatMarkdown(ev)}</div>`;
+                upcomingContainer.appendChild(item);
+            });
+        }
+
+        // Priority Tasks
+        const priorityContainer = document.getElementById('priority-tasks-container');
+        priorityContainer.innerHTML = '';
+        if (db.high_priority_tasks.length === 0) {
+            priorityContainer.innerHTML = '<div class="timeline-empty">ไม่มีงานที่ต้องเร่งทำเป็นพิเศษ</div>';
+        } else {
+            db.high_priority_tasks.forEach(task => {
+                const card = createTaskCard(task, true);
+                priorityContainer.appendChild(card);
+            });
+        }
+
+        // Inbox Quicknote preview
+        document.getElementById('overview-inbox-input').value = appData.inbox.parsed;
+    }
+
+    function createTaskCard(task, isDashboard = false) {
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        
+        // Find matching details if any from full tasks list
+        let subnotesHtml = '';
+        if (!isDashboard) {
+            // Include subnotes for Tasks tab board cards
+            if (task.subnotes && task.subnotes.length > 0) {
+                subnotesHtml = `<div class="task-notes">`;
+                task.subnotes.forEach(note => {
+                    subnotesHtml += `<div class="subnote-line">${formatMarkdown(note)}</div>`;
+                });
+                subnotesHtml += `</div>`;
+            }
+        }
+
+        card.innerHTML = `
+            <div class="task-row">
+                <label class="task-checkbox-container">
+                    <input type="checkbox" class="task-checkbox" ${task.completed ? 'checked' : ''} onchange="toggleTaskStatus(this, '${task.text.replace(/'/g, "\\'")}')">
+                </label>
+                <div class="task-text">${formatMarkdown(task.text)}</div>
+            </div>
+            ${subnotesHtml}
+        `;
+        return card;
+    }
+
+    function renderTasksTab() {
+        const tasks = appData.tasks.parsed;
+        
+        // Badges
+        document.getElementById('badge-todo').innerText = tasks.todo.length;
+        document.getElementById('badge-progress').innerText = tasks.in_progress.length;
+        document.getElementById('badge-completed').innerText = tasks.completed.length;
+
+        // Todo list
+        const todoContainer = document.getElementById('board-todo-container');
+        todoContainer.innerHTML = '';
+        if (tasks.todo.length === 0) {
+            todoContainer.innerHTML = '<div class="timeline-empty" style="text-align:center; padding: 20px;">ไม่มีงานค้าง</div>';
+        } else {
+            tasks.todo.forEach(t => todoContainer.appendChild(createTaskCard(t)));
+        }
+
+        // In Progress list
+        const progressContainer = document.getElementById('board-progress-container');
+        progressContainer.innerHTML = '';
+        if (tasks.in_progress.length === 0) {
+            progressContainer.innerHTML = '<div class="timeline-empty" style="text-align:center; padding: 20px;">ไม่มีงานที่ทำอยู่</div>';
+        } else {
+            tasks.in_progress.forEach(t => progressContainer.appendChild(createTaskCard(t)));
+        }
+
+        // Completed list
+        const completedContainer = document.getElementById('board-completed-container');
+        completedContainer.innerHTML = '';
+        if (tasks.completed.length === 0) {
+            completedContainer.innerHTML = '<div class="timeline-empty" style="text-align:center; padding: 20px;">ไม่มีงานเสร็จสิ้น</div>';
+        } else {
+            tasks.completed.forEach(t => completedContainer.appendChild(createTaskCard(t)));
+        }
+    }
+
+    function renderScheduleTab() {
+        const sched = appData.schedule.parsed;
+
+        // Helper to format status badge
+        const formatStatus = (status) => {
+            if (status.includes('สำเร็จ')) return `<span class="badge-status success"><i class="fa-solid fa-circle-check"></i> ${status}</span>`;
+            if (status.includes('รอดำเนินการ') || status.includes('รอคอย')) return `<span class="badge-status pending"><i class="fa-solid fa-hourglass-half"></i> ${status}</span>`;
+            return `<span class="badge-status danger"><i class="fa-solid fa-circle-xmark"></i> ${status}</span>`;
+        };
+
+        // Render upcoming
+        const upcomingTable = document.getElementById('upcoming-schedule-table');
+        upcomingTable.innerHTML = '';
+        if (sched.upcoming.length === 0) {
+            upcomingTable.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-sub); font-style:italic;">ไม่มีนัดหมายที่จะมาถึง</td></tr>';
+        } else {
+            sched.upcoming.forEach(ev => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight:600; color:white;">${ev.date}</td>
+                    <td>${ev.time}</td>
+                    <td style="font-weight:500;">${formatMarkdown(ev.title)}</td>
+                    <td>${ev.location}</td>
+                    <td>${formatStatus(ev.status)}</td>
+                    <td style="color: var(--text-sub); font-size:12.5px;">${formatMarkdown(ev.remarks)}</td>
+                `;
+                upcomingTable.appendChild(tr);
+            });
+        }
+
+        // Render past
+        const pastTable = document.getElementById('past-schedule-table');
+        pastTable.innerHTML = '';
+        if (sched.past.length === 0) {
+            pastTable.innerHTML = '<tr><td colspan="6" style="text-align:center; color: var(--text-sub); font-style:italic;">ไม่มีประวัตินัดหมายที่ผ่านมา</td></tr>';
+        } else {
+            sched.past.forEach(ev => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color: var(--text-sub);">${ev.date}</td>
+                    <td style="color: var(--text-sub);">${ev.time}</td>
+                    <td style="color: var(--text-sub); font-weight:500;">${formatMarkdown(ev.title)}</td>
+                    <td style="color: var(--text-sub);">${ev.location}</td>
+                    <td>${formatStatus(ev.status)}</td>
+                    <td style="color: var(--text-sub); font-size:12px;">${formatMarkdown(ev.remarks)}</td>
+                `;
+                pastTable.appendChild(tr);
+            });
+        }
+    }
+
+    function renderInboxTab() {
+        document.getElementById('full-inbox-input').value = appData.inbox.parsed;
+    }
+
+    // --- WRITE OPERATIONS & FORM SUBMISSIONS ---
+
+    function toggleTaskStatus(checkbox, taskText) {
+        const completed = checkbox.checked;
+        
+        // Optimistic UI updates
+        showToast(completed ? "ทำเครื่องหมายว่าเสร็จแล้ว" : "ยกเลิกการทำเครื่องหมายเสร็จสิ้น");
+        
+        fetch('/api/assistant/toggle_task', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task_text: taskText, completed: completed })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                fetchData(); // Reload all data to keep synced
+            } else {
+                showToast("เกิดข้อผิดพลาดในการบันทึก", "fa-circle-xmark", "#f87171");
+            }
+        })
+        .catch(err => {
+            console.error("Error toggling task:", err);
+            showToast("ไม่สามารถอัปเดตงานได้", "fa-circle-xmark", "#f87171");
+        });
+    }
+
+    function saveQuickInbox() {
+        const content = document.getElementById('overview-inbox-input').value;
+        saveInbox(content);
+    }
+
+    function saveFullInbox() {
+        const content = document.getElementById('full-inbox-input').value;
+        saveInbox(content);
+    }
+
+    function saveInbox(content) {
+        showToast("กำลังบันทึกข้อมูล...");
+        fetch('/api/assistant/save_inbox', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ inbox_content: content })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                fetchData();
+                showToast("บันทึก Inbox ใน Obsidian สำเร็จ");
+            } else {
+                showToast("ไม่สามารถบันทึกได้", "fa-circle-xmark", "#f87171");
+            }
+        })
+        .catch(err => {
+            console.error("Error saving inbox:", err);
+            showToast("เชื่อมต่อล้มเหลว", "fa-circle-xmark", "#f87171");
+        });
+    }
+
+    function submitAddTask() {
+        const text = document.getElementById('task-input-text').value.trim();
+        const highPriority = document.getElementById('task-input-priority').checked;
+        
+        if (!text) {
+            alert("กรุณาระบุชื่องาน");
+            return;
+        }
+
+        showToast("กำลังสร้างงานใหม่...");
+        fetch('/api/assistant/add_task', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task_text: text, high_priority: highPriority })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                closeModal('task-modal');
+                document.getElementById('task-input-text').value = '';
+                document.getElementById('task-input-priority').checked = false;
+                fetchData();
+                showToast("สร้างงานใหม่เรียบร้อย");
+            } else {
+                showToast("สร้างงานล้มเหลว", "fa-circle-xmark", "#f87171");
+            }
+        })
+        .catch(err => {
+            console.error("Error adding task:", err);
+            showToast("ล้มเหลวในการเชื่อมต่อ", "fa-circle-xmark", "#f87171");
+        });
+    }
+
+    function submitAddEvent() {
+        const title = document.getElementById('event-title').value.trim();
+        const date = document.getElementById('event-date').value.trim();
+        const time = document.getElementById('event-time').value.trim();
+        const location = document.getElementById('event-location').value.trim();
+        const status = document.getElementById('event-status').value;
+        const remarks = document.getElementById('event-remarks').value.trim();
+        
+        const today = document.getElementById('event-today').checked;
+        const upcoming = document.getElementById('event-upcoming').checked;
+
+        if (!title) {
+            alert("กรุณาระบุหัวข้อนัดหมาย");
+            return;
+        }
+
+        showToast("กำลังสร้างนัดหมาย...");
+        fetch('/api/assistant/add_event', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                title: title,
+                date: date || 'รอยืนยัน',
+                time: time,
+                location: location,
+                status: status,
+                remarks: remarks,
+                today: today,
+                upcoming: upcoming
+            })
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.status === 'success') {
+                closeModal('event-modal');
+                // Clean inputs
+                document.getElementById('event-title').value = '';
+                document.getElementById('event-date').value = '';
+                document.getElementById('event-time').value = '';
+                document.getElementById('event-location').value = '';
+                document.getElementById('event-remarks').value = '';
+                document.getElementById('event-today').checked = false;
+                document.getElementById('event-upcoming').checked = false;
+                
+                fetchData();
+                showToast("สร้างการนัดหมายเรียบร้อย");
+            } else {
+                showToast("บันทึกการนัดหมายล้มเหลว", "fa-circle-xmark", "#f87171");
+            }
+        })
+        .catch(err => {
+            console.error("Error adding event:", err);
+            showToast("การเชื่อมต่อล้มเหลว", "fa-circle-xmark", "#f87171");
+        });
+    }
+
+    // --- MODAL & TOAST UI HELPERS ---
+
+    function openModal(modalId, isHighPriority = false) {
+        document.getElementById(modalId).classList.add('active');
+        if (modalId === 'task-modal') {
+            document.getElementById('task-input-priority').checked = isHighPriority;
+            document.getElementById('task-modal-title').innerText = isHighPriority ? 'เพิ่มงานด่วน (High Priority)' : 'เพิ่มรายการสิ่งที่ต้องทำ';
+        }
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    function showToast(message, iconClass = "fa-circle-check", borderLeftColor = "#10b981") {
+        const toast = document.getElementById('toast-notif');
+        const icon = toast.querySelector('i');
+        const text = toast.querySelector('span');
+
+        // Set properties
+        toast.style.borderLeftColor = borderLeftColor;
+        icon.className = `fa-solid ${iconClass}`;
+        icon.style.color = borderLeftColor;
+        text.innerText = message;
+
+        // Slide In
+        toast.classList.add('active');
+        
+        // Slide Out after 3s
+        setTimeout(() => {
+            toast.classList.remove('active');
+        }, 3000);
+    }
+</script>
+
+</body>
+</html>
